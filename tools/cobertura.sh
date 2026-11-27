@@ -4,7 +4,7 @@
 #
 #   tools/cobertura.sh <segundos> <salida.txt> [entradas.lua]
 #
-# Necesita: mame (0.289 probado), build/rom/maincpu.bin (tools/romset.py) y build/cmake/lbcov.
+# Necesita: mame (0.289 probado), build/rom/maincpu.bin (tools/romset.py) y build/bin/lbcov.
 # ROMS: carpeta con lastbrnx.zip y segabill.zip (MAME exige el billboard aunque no se use).
 # entradas.lua: código Lua opcional que se ejecuta al arrancar (p. ej. meter créditos y jugar).
 # La traza va unas 20-40 veces más lenta que la máquina real.
@@ -20,7 +20,7 @@ mkfifo "$WORK/traza"
 	echo 'manager.machine.debugger:command("go")'
 	[ -n "$LUA" ] && cat "$LUA"
 } > "$WORK/arranque.lua"
-build/cmake/lbcov build/rom/maincpu.bin "$OUT" < "$WORK/traza" &
+build/bin/lbcov build/rom/maincpu.bin "$OUT" < "$WORK/traza" &
 LBCOV=$!
 (cd "$WORK" && mame lastbrnx -rompath "$ROMS" -video none -sound none -nothrottle \
 	-seconds_to_run "$SEG" -skip_gameinfo -nvram_directory nv -cfg_directory cfg \

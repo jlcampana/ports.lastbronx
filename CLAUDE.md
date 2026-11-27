@@ -18,7 +18,13 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 
 ## Decisiones tomadas
 
-- **Gráficos: Vulkan** (decisión del usuario, 2026-11-27).
+- **Base: fork de vf2-recomp** (decisión del usuario, 2026-11-27): su máquina Model 2A
+  pasa a 2B (SHARC en vez de TGP); se reutilizan el recompilador del i960, el renderer,
+  el sonido y el host.
+- **Gráficos: Vulkan** (decisión del usuario, 2026-11-27), a través de la API GPU de
+  SDL3, que en Linux y Steam Deck usa Vulkan (como vf2-recomp).
+- **Licencia: MIT** (decisión del usuario, 2026-11-27). El código de MAME conserva su
+  BSD-3. Keisho es GPLv3: solo se lee como documentación, no se copia.
 - **Controles: mandos** (y teclado). Cuando lleguemos a ese punto se revisa
   cómo lo hacen los otros ports (`vf3-recomp`, `Keisho`, los de
   `~/Projects/steamdeck.ports`); vf3-recomp y Keisho usan SDL.
@@ -29,11 +35,11 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 
 ## Estructura
 
-- Compilar: `cmake -S . -B build/cmake && cmake --build build/cmake`.
+- Compilar: `make -j$(nproc)` (o `make lbtools` para las herramientas de análisis).
 - `tools/romset.py`: monta las regiones de ROM desde el zip de MAME
   (`build/rom/*.bin`), comprobando SHA1. Ver `docs/roms.md`.
 - `tools/lbdis.cpp`: desensamblador y análisis del i960 (`docs/i960.md`). Uso típico:
-  `build/cmake/lbdis build/rom/maincpu.bin analiza -p -b -c c9100 -l build/lastbronx.s`.
+  `build/bin/lbdis build/rom/maincpu.bin analiza -p -b -c c9100 -l build/lastbronx.s`.
 - `tools/sharcdis.cpp`: extrae y desensambla los programas SHARC (`docs/sharc.md`).
 - `tools/cobertura.sh` + `tools/lbcov.cpp`: cobertura real del i960 con el depurador de
   MAME (`ROMS=<carpeta con lastbrnx.zip y segabill.zip>`). Muy lenta (~100x).

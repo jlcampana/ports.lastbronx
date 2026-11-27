@@ -207,7 +207,7 @@ void write_map(const program &p, const hints &h, const char *path)
 	FILE *f = fopen(path, "w");
 	if (!f) return;
 	const bool cpp = std::string(path).size() > 4 && std::string(path).substr(std::string(path).size() - 4) == ".cpp";
-	if (cpp) fprintf(f, "// Mapa de direcciones (hecho por tools/lbdis): solo direcciones.\n#include \"i960_analyse.h\"\nextern const char lb_map_text[];\nconst char lb_map_text[] = R\"MAP(");
+	if (cpp) fprintf(f, "// Mapa de direcciones (hecho por tools/lbdis): solo direcciones.\n#include \"i960_analyse.h\"\nconst char i960rec::map_text[] = R\"MAP(");
 	fprintf(f, "# Last Bronx (Model 2B) - mapa de código i960 para el recompilador (src/rec/i960_analyse.h):\n"
 			   "# inicios de función, destinos de saltos/llamadas indirectas y llamadas que vuelven tras datos.\n"
 			   "# Solo direcciones, nada de la ROM.\n");

@@ -1,7 +1,7 @@
 # Los programas SHARC de Last Bronx
 
 No hay ROM aparte para el SHARC: el i960 sube dos programas SHARC desde su propia ROM
-al arrancar. `build/cmake/sharcdis build/rom/maincpu.bin copro|geo [salida.bin]` los
+al arrancar. `build/bin/sharcdis build/rom/maincpu.bin copro|geo [salida.bin]` los
 extrae y desensambla (desensamblador de MAME).
 
 ## Coprocesador (`copro`): el SHARC que MAME emula

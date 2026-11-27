@@ -36,6 +36,10 @@ struct hints
 	void parse(const char *text);
 };
 
+// El mapa de direcciones con el que se compila (src/rec/*_map.cpp, hecho por tools/lbdis o por la
+// herramienta de mapas de vf2-recomp)
+extern const char map_text[];
+
 struct function
 {
 	uint32_t entry = 0;

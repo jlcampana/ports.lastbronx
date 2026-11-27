@@ -3,3 +3,11 @@ build/
 ref/
 *.bin
 *.zip
+roms/
+refs/
+.DS_Store
+# la dirección del lobby de vf2-recomp (una línea): las builds la leen, git nunca
+.lobby-url
+log.txt
+start-log.txt
+*.logcat

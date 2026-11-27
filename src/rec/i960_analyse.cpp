@@ -125,11 +125,6 @@ struct analyser
 			body.push_back(a);
 			if (it->second.k == kind::bad) continue;
 			successors(it->second, [&](uint32_t t) { work.push_back(t); });
-			// Last Bronx: los casos de un switch (salto indirecto con destinos conocidos) son
-			// parte de la misma función
-			if (it->second.k == kind::ijump)
-				if (auto ht = p.hinted.find(a); ht != p.hinted.end())
-					for (uint32_t t : ht->second) work.push_back(t);
 		}
 	}
 

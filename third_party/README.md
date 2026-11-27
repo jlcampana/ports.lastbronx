@@ -16,8 +16,7 @@ Archivos de vf2-recomp que ya hemos cambiado (lo indican en su cabecera):
   mínimo del framework de MAME para compilar sus cores sin cambios.
 - `src/rec/i960_decode.h`: decodificación del i960 para el recompilador.
 - `src/rec/i960_analyse.*`: descubrimiento de código y partición en funciones
-  (adaptado: sin el mapa de VF2, textos del mapa, y los casos de un `switch`
-  se quedan en la función del salto).
+  (adaptado: sin el mapa de VF2 y con los textos del mapa de Last Bronx).
 
 ## MAME (BSD-3-Clause)
 

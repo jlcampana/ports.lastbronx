@@ -246,7 +246,7 @@ public:
 
 	i960_device &cpu() { return m_cpu; }
 	// The i960's code: recompiled to native code from the program, with the address map (the
-	// build's, src/rec/vf2_map.cpp, or a file's), when the board is made (the default: VF2_INTERP
+	// build's, src/rec/lastbronx_map.cpp, or a file's), when the board is made (the default: VF2_INTERP
 	// in the environment for the interpreter); or the recompiled C++ this build was made with
 	// (use_generated: false when it has none: `make rec`'s tools only); or MAME's interpreter
 	// (use_interpreter). The same state, cycle for cycle. A patch to the program (shorten_warning,

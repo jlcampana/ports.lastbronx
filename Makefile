@@ -39,11 +39,11 @@ $(OBJ)/version.h: FORCE
 FORCE:
 
 # MAME's i960 core and disassembler (third_party/mame), on our shim, with the recompiled code's
-# runtime (src/rec: the code found with the address map, src/rec/vf2_map.cpp, made native at start-up)
+# runtime (src/rec: the code found with the address map, src/rec/lastbronx_map.cpp, made native at start-up)
 # Last Bronx: el SHARC de MAME sin el framework (src/core/sharc.*)
 SHARC = src/core/sharc.cpp third_party/mame/sharc/sharcops_table.cpp third_party/mame/sharc/sharc_dasm.cpp
 CORE = third_party/mame/i960/i960.cpp third_party/mame/i960/i960dis.cpp src/core/mame_shim.cpp $(SHARC) \
-	src/core/i960_device.cpp src/rec/i960_rec.cpp src/rec/i960_analyse.cpp src/rec/i960_native.cpp src/rec/vf2_map.cpp
+	src/core/i960_device.cpp src/rec/i960_rec.cpp src/rec/i960_analyse.cpp src/rec/i960_native.cpp src/rec/lastbronx_map.cpp
 MACHINE = src/machine/model2a.cpp src/machine/random_fighter.cpp src/machine/hud_names.cpp src/machine/model2_video.cpp src/machine/model2_smooth.cpp src/machine/scsp.cpp src/machine/scspdsp.cpp
 # MAME's 68000 (the sound board's CPU): the generated instruction handlers, unchanged
 M68000 = third_party/mame/m68000/m68000.cpp third_party/mame/m68000/m68000-decode.cpp \
@@ -125,7 +125,7 @@ $(BIN)/vf2dis: $(call objs,tools/vf2dis.cpp $(HOST) $(CORE) $(GEN_NONE)) $(SLJIT
 
 # Last Bronx: herramientas de análisis (docs/i960.md, docs/sharc.md)
 LBTOOLS_CORE = src/core/mame_shim.cpp third_party/mame/i960/i960dis.cpp src/rec/i960_analyse.cpp
-$(BIN)/lbdis: $(call objs,tools/lbdis.cpp $(LBTOOLS_CORE) src/rec/vf2_map.cpp)
+$(BIN)/lbdis: $(call objs,tools/lbdis.cpp $(LBTOOLS_CORE) src/rec/lastbronx_map.cpp)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS)
 
@@ -261,13 +261,15 @@ $(BIN)/vf2recomp: $(call objs,tools/recomp/vf2recomp.cpp src/rec/i960_analyse.cp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS)
 
-build/gen/vf2_rec.cpp: $(BIN)/vf2recomp src/rec/vf2_map.cpp roms/vf2.zip
+build/gen/vf2_rec.cpp: $(BIN)/vf2recomp src/rec/lastbronx_map.cpp roms/lastbrnx.zip
 	@mkdir -p $(dir $@)
-	$(BIN)/vf2recomp roms/vf2.zip cpp src/rec/vf2_map.cpp $@
+	$(BIN)/vf2recomp roms/lastbrnx.zip cpp src/rec/lastbronx_map.cpp $@
 
-# The address map, from coverage runs (vf2run --cov build/cov/c_NAME.txt ...): `make map` after new ones
-map: $(BIN)/vf2recomp
-	$(BIN)/vf2recomp roms/vf2.zip map src/rec/vf2_map.cpp build/cov/c_*.txt
+# Last Bronx: el mapa de direcciones, del análisis estático de lbdis (docs/i960.md) más la cobertura
+# (vf2run --interp --cov build/cov/c_NOMBRE.txt ...): `make map` tras nuevas coberturas. Necesita
+# build/rom/maincpu.bin (tools/romset.py).
+map: $(BIN)/lbdis
+	$(BIN)/lbdis build/rom/maincpu.bin analiza -p -b -c c9100 -m src/rec/lastbronx_map.cpp build/cov/c_*.txt
 
 # (clang only: the functions go on to each other with guaranteed tail calls)
 $(OBJ)/build/gen/vf2_rec.o: build/gen/vf2_rec.cpp src/rec/i960_gen.h src/rec/i960_ops.h

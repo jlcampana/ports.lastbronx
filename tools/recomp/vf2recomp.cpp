@@ -31,10 +31,7 @@ static uint32_t rd(uint32_t a)
 // further on.
 static void find_thunks(const program &p, hints &h)
 {
-	// the ones tools/vf2thunks knows from the code: 0x9444 and the entries before it that fall
-	// into it (skip dwords to one with a top byte of 0), 0x4ec00 (8 bytes), 0x502a4 (the callee parses it)
-	for (uint32_t a = 0x93c4; a <= 0x9408; a += 4) h.thunks.insert(a);
-	for (uint32_t a : { 0x9444u, 0x4ec00u, 0x502a4u }) h.thunks.insert(a);
+	// (Last Bronx: sin thunks conocidos de antemano; los de VF2 eran 0x93c4-0x9408, 0x9444, 0x4ec00, 0x502a4)
 	std::set<uint32_t> landed;
 	for (auto &[a, ts] : h.edges) for (uint32_t t : ts) landed.insert(t);
 	std::map<uint32_t, int> votes, against;

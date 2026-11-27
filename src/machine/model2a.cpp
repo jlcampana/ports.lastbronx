@@ -156,6 +156,7 @@ bool settings_valid(const std::vector<u8> &b) { return settings_from(b) != 0; }
 
 bool model2a::free_play() const
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	return settings_valid(m_backup) && m_backup[SETTINGS_COIN] == FREE_PLAY;
 }
 
@@ -165,6 +166,7 @@ int model2a::coin_setting() const { return settings_valid(m_backup) ? m_backup[S
 
 bool model2a::set_coin_setting(int v)
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	const u32 from = settings_from(m_backup);
 	if (!from || v < 0 || v > FREE_PLAY || m_backup[SETTINGS_COIN] == v) return false;
 	m_backup[SETTINGS_COIN] = u8(v);
@@ -267,6 +269,7 @@ bool model2a::set_assignment(game_assignment a, int v)
 
 bool model2a::set_ring_width(int width)
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	m_ring_width = width >= 1300 && width <= 1600 ? width / 100 * 100 : 0;
 	const int d = assignment(game_assignment::difficulty);
 	if (d < 0) return false;
@@ -295,6 +298,7 @@ bool model2a::set_ring_width(int width)
 //   (Jacky's, 7).
 void model2a::fight_cheats(int infinite, bool one_hit, bool no_time, int ring, int bird)
 {
+	if (!VF2_FEATURES) return;   // Last Bronx: propio de VF2
 	if (bird && game_mode() == 9 && m_workram.size() > 0x15d44 && m_workram[0x64] == 7 && m_workram[0x15d40] == 0) {
 		const u8 st = m_workram[0x700], p1 = m_workram[0x701], p2 = m_workram[0x702];
 		const bool one = ((st & 0x10) && (p1 & 0x17) == 0x17) || ((st & 0x20) && (p2 & 0x17) == 0x17);
@@ -352,6 +356,7 @@ void model2a::fight_cheats(int infinite, bool one_hit, bool no_time, int ring, i
 // 0x201e0bd printed by 0x8918: spaces.
 int model2a::hide_free_play_text()
 {
+	if (!VF2_FEATURES) return 0;   // Last Bronx: propio de VF2
 	auto &d = m_roms.regions[romset::MAIN_DATA];
 	// (each checked with what's around it: the image's whole record; the string with the credit
 	// texts before it, 0x201e09c-0x201e0c5)
@@ -370,6 +375,7 @@ int model2a::hide_free_play_text()
 
 void model2a::show_free_play_text()
 {
+	if (!VF2_FEATURES) return;   // Last Bronx: propio de VF2
 	auto &d = m_roms.regions[romset::MAIN_DATA];
 	for (const auto &[at, bytes] : m_free_play_text) memcpy(&d[at], bytes.data(), bytes.size());
 	m_free_play_text.clear();
@@ -444,6 +450,7 @@ void model2a::use_interpreter()
 static const u8 MOV_1_R15[4] = { 0x01, 0x1e, 0x78, 0x5c }, SHLO_7_5_R15[4] = { 0x07, 0x5e, 0x79, 0x59 };   // 5c781e01, 59795e07
 bool model2a::shorten_warning()
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	return patch_program(0xa950, MOV_1_R15, 4, 0xa834, 0xa9a4 - 0xa834, 0x4bbdbdf6);
 }
 
@@ -465,6 +472,7 @@ void model2a::restore_warning()
 // Akira's slot the secret character; the name and profile stay Akira's. 0 puts it all back.
 bool model2a::set_secret_character(int fighter)
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	static constexpr u32 TABLE = 0x33e4c, COPY = 0x1fff00, N = 11;
 	static constexpr u32 SETS[] = { 0x3213c, 0x322b4, 0x32508, 0x32680, 0x32800, 0x3297c, 0x32b30, 0x32cf4,
 		0x32e6c, 0x32fec, 0x33168, 0x3331c };
@@ -2882,6 +2890,7 @@ void model2a::set_aspect(float aspect)
 // 0x30328-0x303e7, 0x70058-0x70c57), undone for 4:3.
 bool model2a::set_scenery_culling(int mode)
 {
+	if (!VF2_FEATURES) { m_culling = 0; return false; }   // Last Bronx: propio de VF2
 	auto &rom = m_roms.regions[romset::MAINCPU];
 	struct range { u32 from, to, crc; };
 	static const range CHECKED[] = { { 0x20708, 0x216b8, 0x02d57b8c }, { 0x2ec24, 0x2fd18, 0x0d31ffb3 }, { 0x30328, 0x303e8, 0x373c814c },

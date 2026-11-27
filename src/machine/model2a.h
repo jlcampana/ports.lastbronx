@@ -39,6 +39,10 @@ class random_fighters;
 class model2a : public mame_bus32
 {
 public:
+	// Last Bronx: lo que vf2-recomp hace con el programa y la RAM de Virtua Fighter 2 (ajustes del
+	// backup RAM, trucos, luchadores aleatorios, ranking, aviso de arranque, culling del decorado,
+	// modo debug) queda apagado: esas funciones no hacen nada y devuelven "no es el programa conocido"
+	static constexpr bool VF2_FEATURES = false;
 	static constexpr uint64_t CYCLES_PER_LINE = 1025;                  // 656 pixels at 16 MHz
 	static constexpr uint64_t LINES = 424, VBLANK_LINE = 384;
 	static constexpr uint64_t CYCLES_PER_FRAME = CYCLES_PER_LINE * LINES;   // 434600
@@ -363,7 +367,7 @@ public:
 	// switch 1 on (bit 0 of port G, which turns it on: the CPU load, the polygon count and the hits on the screen; P2
 	// Start with P2 Guard held stops the game for its menu, held P2 Start shows it, P1's stick moves in it). Set before
 	// each frame while on; off, nothing (the game as ever). Offline only: never on an online match's board.
-	void set_debug_mode(bool on) { m_debug_mode = on; }
+	void set_debug_mode(bool on) { m_debug_mode = on && VF2_FEATURES; }
 	// Cheats > Fight switches (offline only: never called on a match's board): written into work RAM before each frame
 	// of a fight (game_mode() 9). infinite: bit 0 player 1's energy, bit 1 player 2's, kept full; one_hit: every other
 	// fighter's energy down to 1; no_time: the round's clock held at its start; ring: 0 the game's (put back if a cheat's

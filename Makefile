@@ -40,6 +40,8 @@ FORCE:
 
 # MAME's i960 core and disassembler (third_party/mame), on our shim, with the recompiled code's
 # runtime (src/rec: the code found with the address map, src/rec/vf2_map.cpp, made native at start-up)
+# Last Bronx: el SHARC de MAME sin el framework (src/core/sharc.*)
+SHARC = src/core/sharc.cpp third_party/mame/sharc/sharcops_table.cpp third_party/mame/sharc/sharc_dasm.cpp
 CORE = third_party/mame/i960/i960.cpp third_party/mame/i960/i960dis.cpp src/core/mame_shim.cpp $(SHARC) \
 	src/core/i960_device.cpp src/rec/i960_rec.cpp src/rec/i960_analyse.cpp src/rec/i960_native.cpp src/rec/vf2_map.cpp
 MACHINE = src/machine/model2a.cpp src/machine/random_fighter.cpp src/machine/hud_names.cpp src/machine/model2_video.cpp src/machine/model2_smooth.cpp src/machine/scsp.cpp src/machine/scspdsp.cpp
@@ -136,7 +138,6 @@ $(BIN)/sharcdis: $(call objs,tools/sharcdis.cpp third_party/mame/sharc/sharc_das
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS)
 
 # El SHARC de MAME sin el framework (src/core/sharc.*)
-SHARC = src/core/sharc.cpp third_party/mame/sharc/sharcops_table.cpp third_party/mame/sharc/sharc_dasm.cpp
 $(OBJ)/src/core/sharc.o $(OBJ)/third_party/mame/sharc/sharcops_table.o: CXXFLAGS += -Isrc/core $(GAME_FLAGS)
 $(BIN)/sharctest: $(call objs,tools/sharctest.cpp $(SHARC) src/core/mame_shim.cpp)
 	@mkdir -p $(dir $@)

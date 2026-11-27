@@ -13,13 +13,13 @@
 // reference it matches cycle for cycle.
 //
 // The game and the data folder (the saves, settings.ini, backgrounds/, Screenshots, log.txt):
-// a zip named on the command line, with vf2_data beside it; else the player's own, roms/vf2.zip
+// a zip named on the command line, with vf2_data beside it; else the player's own, roms/lastbrnx.zip
 // in their data folder, which is the program's own folder in portable mode (a file named
 // portable.txt beside the program, or beside a Mac's .app: nothing is read or written anywhere
 // else), else a "roms" folder's beside the program (the Steam Deck package keeps everything in
-// its folder), else the source tree's roms/vf2.zip (from the current folder: vf2_data beside it,
+// its folder), else the source tree's roms/lastbrnx.zip (from the current folder: vf2_data beside it,
 // as before), else the system's (~/Library/Application Support, %APPDATA%, ~/.local/share:
-// "Virtua Fighter 2 Recomp"). The player's own is asked for the first time (first_launch): a file
+// "Last Bronx Recomp"). The player's own is asked for the first time (first_launch): a file
 // picker for MAME's vf2.zip, checked, then copied into roms/. A ROM folder of the player's own
 // (--roms <folder>, VF2_ROMS, or roms_folder = <folder> in settings.ini, in that order) is looked
 // in first for vf2.zip, and never written to unless a set is picked while it has none. On a phone
@@ -126,7 +126,7 @@
 //   VF2_SCRIPT=file      inputs from an input script (src/host/input_script.h), frame by frame
 //                        from the boot; its shots go to build/host_<name>.png
 //   VF2_WINDOW=WxH       the window's size in points (a hidden one as large as a player's screen)
-//   VF2_DATA=dir         the data folder (for the player's own game, the one holding roms/vf2.zip)
+//   VF2_DATA=dir         the data folder (for the player's own game, the one holding roms/lastbrnx.zip)
 //   VF2_PACE_LOG=1       the pacing every 60 frames (time, sound queued), the boot's time, and
 //                        the time each frame takes to run and draw, and scene sync's state (every 2 s)
 //   VF2_GOVERN=1         the render scale governor in a test run too (else only on screen)
@@ -888,7 +888,7 @@ uint64_t fnv(const void *p, size_t n, uint64_t h = 1469598103934665603ull)
 // scale 0: none chosen yet (the one that fits the window).
 struct settings
 {
-	int scale = 0, aspect = 0, volume = 100, music = 50, effects = 100, aa = 1, filter = 0, ring = 0;
+	int scale = 0, aspect = 1, volume = 100, music = 50, effects = 100, aa = 1, filter = 0, ring = 0;
 	int crt_colours = 0, brightness = 100, gamma = 100;   // the picture's colours: an arcade monitor's (crt::PRESETS), the player's brightness and gamma (%)
 	int pipelined_at = 0;
 	// Display's own two rows for the gpu renderer: vsync, and how many frames it may keep in flight
@@ -1179,7 +1179,7 @@ struct settings
 
 // The player's own game, the first time (as vf1-recomp asks for vf.zip): no complete set in their
 // data folder's roms/ yet, so ask for MAME's vf2.zip with a file picker, check it, and copy it in.
-// Only roms/vf2.zip is ever read, so a roms folder shared with other games can't get in the way.
+// Only roms/lastbrnx.zip is ever read, so a roms folder shared with other games can't get in the way.
 // False if they cancel (or there's no way to pick a file: then they're told where to put it).
 // The player's ROM folder (--roms, VF2_ROMS or settings.ini's roms_folder: `folder`) is looked in
 // first and only read; without vf2.zip there, the data folder's roms/ next; a set chosen with the
@@ -1188,16 +1188,16 @@ bool first_launch(const std::string &data, const std::string &folder, romset::re
 {
 	namespace fs = std::filesystem;
 	const fs::path own = fs::path(data) / "roms";
-	const fs::path roms = folder.empty() ? own : fs::path(folder), zip = roms / "vf2.zip";
+	const fs::path roms = folder.empty() ? own : fs::path(folder), zip = roms / "lastbrnx.zip";
 	std::error_code ec;
 	std::string problem;
 	if (!folder.empty()) {
 		if (fs::is_regular_file(zip, ec)) fprintf(stderr, "the game from the ROM folder %s\n", roms.string().c_str());
 		else {
-			fprintf(stderr, "ROM folder: no vf2.zip in %s%s: looking in %s next\n", roms.string().c_str(),
+			fprintf(stderr, "ROM folder: no lastbrnx.zip in %s%s: looking in %s next\n", roms.string().c_str(),
 					fs::is_directory(roms, ec) ? "" : " (no such folder)", own.string().c_str());
-			if (fs::is_regular_file(own / "vf2.zip", ec)) {
-				romset::result r = romset::load((own / "vf2.zip").string());
+			if (fs::is_regular_file(own / "lastbrnx.zip", ec)) {
+				romset::result r = romset::load((own / "lastbrnx.zip").string());
 				if (r.ok) { fprintf(stderr, "the game from %s\n", own.string().c_str()); out = std::move(r); return true; }
 				problem = r.error + "\n\n";
 			}
@@ -1212,18 +1212,18 @@ bool first_launch(const std::string &data, const std::string &folder, romset::re
 		problem = r.error + "\n\n";
 		if (!folder.empty()) {
 			dest = own;
-			if (fs::is_regular_file(own / "vf2.zip", ec)) {
-				romset::result r2 = romset::load((own / "vf2.zip").string());
+			if (fs::is_regular_file(own / "lastbrnx.zip", ec)) {
+				romset::result r2 = romset::load((own / "lastbrnx.zip").string());
 				if (r2.ok) { fprintf(stderr, "the ROM folder's set: %s; the game from %s\n", r.error.c_str(), own.string().c_str()); out = std::move(r2); return true; }
 			}
 		}
 	}
 	if (getenv("VF2_HIDDEN")) {   // (a test run: no dialogs, no file picker)
-		fprintf(stderr, "%sno vf2.zip in %s\n", problem.c_str(), roms.string().c_str());
+		fprintf(stderr, "%sno lastbrnx.zip in %s\n", problem.c_str(), roms.string().c_str());
 		return false;
 	}
 	SDL_Init(SDL_INIT_VIDEO);
-	const char *title = "Virtua Fighter 2";
+	const char *title = "Last Bronx";
 	const std::string where = tr::fill(tr::ROMS_COPIED_INTO, { { "folder", dest.string() } });
 	std::string note = problem + tr::fill(tr::ROMS_CHOOSE, { { "where", where } });   // (problem: the set's own words, English)
 	for (;;) {
@@ -1255,7 +1255,7 @@ bool first_launch(const std::string &data, const std::string &folder, romset::re
 		std::string f = chosen.files[0];
 #if defined(__ANDROID__)
 		// Android's picker hands back a content:// URI, which only SDL can read (not fopen): copy
-		// the set through SDL into roms/vf2.zip, then read it back as a plain file.
+		// the set through SDL into roms/lastbrnx.zip, then read it back as a plain file.
 		if (f.rfind("content://", 0) == 0) {
 			fs::create_directories(roms, ec);
 			size_t n = 0;
@@ -1279,7 +1279,7 @@ bool first_launch(const std::string &data, const std::string &folder, romset::re
 			continue;
 		}
 		fs::create_directories(dest, ec);
-		if (!fs::equivalent(f, dest / "vf2.zip", ec)) fs::copy_file(f, dest / "vf2.zip", fs::copy_options::overwrite_existing, ec);
+		if (!fs::equivalent(f, dest / "lastbrnx.zip", ec)) fs::copy_file(f, dest / "lastbrnx.zip", fs::copy_options::overwrite_existing, ec);
 		if (ec) {
 			note = tr::fill(tr::ROMS_NO_COPY, { { "folder", dest.string() }, { "why", ec.message() } });
 			continue;
@@ -1380,12 +1380,12 @@ int main(int argc, char **argv)
 
 	auto fail = [](const tr::line &what) {   // (the log in English, the box in the menus' language)
 		fprintf(stderr, "%s\n", what.en().c_str());
-		if (!getenv("VF2_HIDDEN")) message_box(SDL_MESSAGEBOX_ERROR, "Virtua Fighter 2", what.str());   // (a test run: stderr and log.txt only)
+		if (!getenv("VF2_HIDDEN")) message_box(SDL_MESSAGEBOX_ERROR, "Last Bronx", what.str());   // (a test run: stderr and log.txt only)
 		return 1;
 	};
 
 	// The game and the data folder (see the top): it holds the saves, settings.ini, backgrounds/,
-	// Screenshots and log.txt; the player's own also roms/vf2.zip
+	// Screenshots and log.txt; the player's own also roms/lastbrnx.zip
 	std::error_code ec;
 	std::string data = getenv("VF2_DATA") ? getenv("VF2_DATA") : "";
 	bool players = false;
@@ -1400,10 +1400,10 @@ int main(int argc, char **argv)
 		} else if (!here.empty() && std::filesystem::is_directory(here + "roms", ec)) {   // a roms folder beside it (the Steam Deck's)
 			if (data.empty()) data = here;
 			players = true;
-		} else if (arg_roms.empty() && !getenv("VF2_ROMS") && std::filesystem::is_regular_file("roms/vf2.zip", ec)) zip = "roms/vf2.zip";   // the source tree
+		} else if (arg_roms.empty() && !getenv("VF2_ROMS") && std::filesystem::is_regular_file("roms/lastbrnx.zip", ec)) zip = "roms/lastbrnx.zip";   // the source tree
 		else {
 			if (data.empty()) {
-				char *pref = SDL_GetPrefPath(nullptr, "Virtua Fighter 2 Recomp");
+				char *pref = SDL_GetPrefPath(nullptr, "Last Bronx Recomp");
 				data = pref ? pref : ".";
 				SDL_free(pref);
 			}
@@ -1412,8 +1412,8 @@ int main(int argc, char **argv)
 		// (no separator at the end, but for a drive's root)
 		while (data.size() > 1 && (data.back() == '/' || data.back() == '\\') && data[data.size() - 2] != ':') data.pop_back();
 	}
-	if (data.empty()) data = (std::filesystem::path(zip).parent_path() / "vf2_data").string();
-	if (data.empty()) data = "vf2_data";
+	if (data.empty()) data = (std::filesystem::path(zip).parent_path() / "lastbronx_data").string();
+	if (data.empty()) data = "lastbronx_data";
 	// a link with the game already running (Windows, Linux): handed to it, and this copy's done (before this one's
 	// log.txt is opened: the running one's is left as it is)
 	if (!arg_link.empty() && links::hand_over(data, arg_link)) { fprintf(stderr, "links: handed %s to the copy running\n", arg_link.c_str()); return 0; }
@@ -1443,7 +1443,7 @@ int main(int argc, char **argv)
 	// 17.4 ms a frame, pipelined (a player's log: 3x holds 60 pictures a second too, but not as a
 	// stage begins). The menu goes higher (the governor lowers it again if need be). settings.ini,
 	// then the command line, win.
-	if (getenv("SteamDeck")) { cfg.fullscreen = true; cfg.aspect = 2; cfg.scale = 2; }
+	if (getenv("SteamDeck")) { cfg.fullscreen = true; cfg.aspect = 1; cfg.scale = 2; }
 	cfg.load(settings_path);
 	// (the menus' language: Game > Language, Auto the system's; only what the menus and the game's own dialogs show
 	// (choosing the ROM, a failed start), never the game, a match or a save)
@@ -1485,7 +1485,7 @@ int main(int argc, char **argv)
 			// adb push or a file manager is played where it lies, without the first start's picker
 			namespace fs = std::filesystem;
 			std::error_code ec2;
-			if (fs::is_regular_file(fs::path(ext) / "roms" / "vf2.zip", ec2))
+			if (fs::is_regular_file(fs::path(ext) / "roms" / "lastbrnx.zip", ec2))
 				roms_folder = (fs::path(ext) / "roms").string(), from = "the phone's folder";
 		}
 #endif
@@ -1763,7 +1763,7 @@ int main(int argc, char **argv)
 #endif
 	auto fs_borderless = [&] { return !cfg.fs_exclusive && (FS_BORDERLESS_DEFAULT || cfg.fs_window); };
 	SDL_PropertiesID wp = SDL_CreateProperties();
-	SDL_SetStringProperty(wp, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Virtua Fighter 2");
+	SDL_SetStringProperty(wp, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Last Bronx");
 	SDL_SetNumberProperty(wp, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, win_w);
 	SDL_SetNumberProperty(wp, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, win_h);
 	if (win_placed) {

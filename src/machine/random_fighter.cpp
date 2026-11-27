@@ -1784,6 +1784,7 @@ void random_fighters::select_inputs(u8 &in1, u8 &in2)
 
 bool model2a::set_random_player(int pl, const std::string &setting)
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	if (pl < 0 || pl > 1) return false;
 	std::string n;
 	for (char ch : setting) if (ch != ' ') n += char(toupper(u8(ch)));
@@ -1860,11 +1861,13 @@ std::vector<std::string> model2a::random_fighter_book(bool owners)
 
 void model2a::random_frame()
 {
+	if (!VF2_FEATURES) return;   // Last Bronx: propio de VF2
 	if (m_random && m_random->on) m_random->frame();
 }
 
 void model2a::random_select_inputs()
 {
+	if (!VF2_FEATURES) return;   // Last Bronx: propio de VF2
 	if (m_random && m_random->on) m_random->select_inputs(m_in1, m_in2);
 }
 
@@ -1899,6 +1902,7 @@ std::string rank_key(const u8 *e) { char b[24]; for (int k = 0; k < 11; k++) snp
 
 void model2a::ranking_frame()
 {
+	if (!VF2_FEATURES) return;   // Last Bronx: propio de VF2
 	if (m_backup.size() < RANK_BACKUP + 16 * RANK_N || m_workram.size() < RANK_WORK + 16 * RANK_N) return;
 	// (learnt: a new entry's random fighter, while random fighters are on, by the entry's bytes: kept, as entries leave
 	// the table only as better times come, and an online match's board holds another's)
@@ -2023,6 +2027,7 @@ const std::map<std::string, u32> &model2a::random_fighter_names()
 
 bool model2a::apply_random_fighters()
 {
+	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
 	render_wait();
 	random_fighters &r = randoms();
 	const bool any = r.mode[0] || r.mode[1] || r.cpu;

@@ -30,6 +30,7 @@ adsp21062_device::adsp21062_device(sharc_bus &bus)
 	, m_write_stalled_pending(false)
 	, m_input_update_pending(false)
 	, m_bus(&bus)
+	, m_spin_skip(getenv("LB_SHARC_NOSKIP") == nullptr)
 {
 	for (auto &b : m_blocks) b.assign(BLOCK_WORDS, 0);
 }
@@ -762,6 +763,47 @@ void adsp21062_device::execute_run()
 			debugger_instruction_hook(m_core->pc);
 
 			m_core->opcode = m_program.read_qword(m_core->pc);
+
+			// Last Bronx: la espera de las FIFOs, "IF FLAG0_IN/FLAG1_IN, JUMP (self)" (absoluto o
+			// relativo a 0). Mientras el SHARC corre su porción de tiempo, sus FLAG no cambian (lo
+			// que hace la otra CPU llega en la siguiente sincronización: set_flag_input), así que
+			// cada vuelta hace lo mismo: solo gasta un ciclo. Sin DMA, interrupciones, latencias ni
+			// fin de bucle en esta dirección, el resto de la porción se gasta de una vez, con el
+			// mismo estado que darían las vueltas (astat_old* = astat tras tres o más).
+			// Lo mismo con un bucle hardware de una instrucción sobre un NOP, "DO (pc) UNTIL cond"
+			// (p. ej. UNTIL NOT FLAG0_IN): el NOP no cambia nada y la condición tampoco dentro de la
+			// porción, así que si ahora sigue el bucle, seguirá hasta el final de la porción.
+			if (m_spin_skip && m_core->icount >= 3 && !m_core->irq_pending && !(m_core->dma_status & ((1 << 6) | (1 << 7))) &&
+				m_core->systemreg_latency_cycles <= 0 && m_core->opcode == 0 && !(m_core->stky & LSEM) &&
+				m_core->pc == m_core->laddr.addr && m_core->laddr.loop_type == 0 && TOP_PC() == m_core->pc &&
+				!DO_CONDITION_CODE(m_core->laddr.code))
+			{
+				m_core->astat_old_old_old = m_core->astat_old_old = m_core->astat_old = m_core->astat;
+				m_instructions += uint64_t(m_core->icount);
+				m_spin_cycles += uint64_t(m_core->icount);
+				CHANGE_PC(m_core->pc);
+				m_core->icount = 0;
+				break;
+			}
+			if (m_spin_skip && m_core->icount >= 3 && !m_core->irq_pending && !(m_core->dma_status & ((1 << 6) | (1 << 7))) &&
+				m_core->systemreg_latency_cycles <= 0 && ((m_core->stky & LSEM) || m_core->pc != m_core->laddr.addr) &&
+				m_core->daddr == m_core->pc + 1 && m_core->faddr == m_core->pc + 2)
+			{
+				const uint64_t op = m_core->opcode;
+				const uint64_t kind = op >> 24;
+				const bool self = ((kind == 0x061200 || kind == 0x061400) && (op & 0xffffff) == m_core->pc) ||
+					op == 0x071200000000ull || op == 0x071400000000ull;
+				const int flag = (kind & 0xff) == 0x12 ? 0 : 1;
+				if (self && m_core->flag[flag])
+				{
+					m_core->astat_old_old_old = m_core->astat_old_old = m_core->astat_old = m_core->astat;
+					m_instructions += uint64_t(m_core->icount);
+					m_spin_cycles += uint64_t(m_core->icount);
+					CHANGE_PC(m_core->pc);
+					m_core->icount = 0;
+					break;
+				}
+			}
 
 			// handle looping
 			if (!(m_core->stky & LSEM) && (m_core->pc == m_core->laddr.addr))

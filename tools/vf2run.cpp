@@ -560,6 +560,8 @@ int main(int argc, char **argv)
 	else
 		fprintf(stderr, "%llu frames (i960 %s), %llu TGP instructions, %u UART bytes in %.2fs\n", (unsigned long long)frames,
 				!m.recompiled() ? "interpreted" : cpu_mode == CPU_CPP ? "recompiled C++" : "recompiled", (unsigned long long)m.m_tgp_instructions, m.m_uart_bytes, s);
+	fprintf(stderr, "SHARC: %llu instrucciones de verdad, %llu ciclos de espera saltados\n",
+			(unsigned long long)(m.tgp().instructions() - m.tgp().spin_cycles()), (unsigned long long)m.tgp().spin_cycles());
 	if (!m.m_unmapped.empty()) {
 		fprintf(stderr, "unmapped accesses:");
 		int n = 0;

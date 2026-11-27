@@ -70,10 +70,22 @@
 - Controles: Last Bronx usa los puertos de VF2 en MAME (P 0x01, K 0x02, G 0x04): la
   configuración de mandos de vf2 vale tal cual.
 
+### Velocidad: las esperas del SHARC (misma fecha)
+
+- Con el i960 recompilado, el juego iba justo a 57 fps (98 % ocupado): el SHARC
+  interpretado ejecutaba unos 31 M instrucciones/s, el 85 % en la espera de la FIFO
+  `DO (0x20123) UNTIL NOT FLAG0_IN` sobre un NOP, y el resto de esperas `IF FLAGn_IN,
+  JUMP (self)`.
+- `src/core/sharc.cpp` gasta de golpe el resto de la porción de tiempo en esas esperas
+  (sus FLAG no cambian dentro de la porción; condiciones en el comentario).
+  `LB_SHARC_NOSKIP=1` lo desactiva. Comprobado: 20 002 frames idénticos con y sin él.
+- Resultado: la emulación sola a 113 fps (antes 61); en el juego, 4,2 ms por frame
+  (antes 29,9).
+
 ### Siguiente
 
 1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
 2. Quitar del menú las opciones de VF2 (trucos, luchadores aleatorios, ajustes de VF2,
    juego online de VF2) y los textos e iconos de VF2.
 4. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
-5. Velocidad: el SHARC interpretado es lo más caro.
+5. Probar en la Steam Deck (CPU más lenta); si no llega, recompilar el SHARC.

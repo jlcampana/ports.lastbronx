@@ -119,6 +119,8 @@ public:
 	uint32_t pc() const;
 	// Hasta qué punto llegó: instrucciones ejecutadas desde el arranque
 	uint64_t instructions() const { return m_instructions; }
+	// Last Bronx: ciclos gastados de golpe en las esperas de las FIFOs (LB_SHARC_NOSKIP=1: no)
+	uint64_t spin_cycles() const { return m_spin_cycles; }
 	// Se llama antes de cada instrucción (trazas), si está puesto
 	std::function<void(uint32_t)> on_instruction;
 	// Estado completo en bytes (registros, memorias internas, entradas pendientes), para el
@@ -347,6 +349,8 @@ private:
 	static constexpr size_t BLOCK_WORDS = 0x8000;   // 2 Mbit: dos bloques de 128 KB
 	std::array<std::vector<uint32_t>, 2> m_blocks;
 	sharc_bus *m_bus;
+	bool m_spin_skip;
+	uint64_t m_spin_cycles = 0;
 	int m_cycles_running = 0;
 	uint64_t m_instructions = 0;
 	uint32_t clock() const { return 32000000; }

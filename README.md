@@ -30,7 +30,7 @@ y se compara al arrancar con el de la CPU, píxel a píxel.
 | Parte | Estado |
 | --- | --- |
 | i960: recompilado a nativo con el mapa de Last Bronx | Funciona; idéntico al intérprete en los frames comprobados |
-| SHARC (coprocesador): intérprete de MAME | Funciona |
+| SHARC (coprocesador): intérprete de MAME, con las esperas de las FIFOs saltadas | Funciona; idéntico sin el salto. Un frame cuesta ~4 ms (i5-6500) |
 | Modo demo, partidas, 3D, 2D | Funcionan |
 | Comparación con MAME frame a frame | Pendiente |
 | Menú, mandos | Los de vf2-recomp (botones P, K, G como VF2); por revisar |

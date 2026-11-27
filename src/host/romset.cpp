@@ -86,55 +86,37 @@ struct zip
 	}
 };
 
-// ---- the set, as MAME's ROM_START( vf2 ) with MODEL2_CPU_BOARD and MODEL2A_VID_BOARD ----
+// ---- el set, como ROM_START( lastbrnx ) de MAME (Model 2B CRX; sin MODEL2_CPU_BOARD) ----
 
 struct region_def { const char *name; size_t size; uint8_t fill; };
 const region_def REGIONS[N_REGIONS] = {
-	{ "maincpu", 0x200000, 0 }, { "main_data", 0x2400000, 0 }, { "copro_data", 0x800000, 0 },
-	{ "polygons", 0x2000000, 0 }, { "textures", 0x1000000, 0xff }, { "audiocpu", 0x80000, 0 },
+	{ "maincpu", 0x200000, 0 }, { "main_data", 0x2000000, 0 }, { "copro_data", 0x800000, 0 },
+	{ "polygons", 0x800000, 0 }, { "textures", 0x800000, 0xff }, { "audiocpu", 0x80000, 0 },
 	{ "samples", 0x800000, 0 }, { "copro_tgp_tables", 0x40000, 0 }, { "other_data", 0x80000, 0 },
 	{ "video_unk", 0x200000, 0 },
 };
 // ROM_LOAD32_WORD (16-bit halves of 32-bit words), ROM_LOAD16_WORD_SWAP, ROM_LOAD32_BYTE
 enum kind { WORD32, WORDSWAP, BYTE32 };
 struct rom { const char *name; uint32_t crc; region_id region; uint32_t offset; kind k; };
+// Las tres versiones del programa (Export, la base; USA; Japón), sobre los mismos datos
+const rom PROGRAMS[3][2] = {
+	{ { "epr-19061a.15", 0xc0aebab2, MAINCPU, 0x000000, WORD32 }, { "epr-19062a.16", 0xcdf597e8, MAINCPU, 0x000002, WORD32 } },
+	{ { "epr-19059a.15", 0x25478257, MAINCPU, 0x000000, WORD32 }, { "epr-19060a.16", 0xc48906b2, MAINCPU, 0x000002, WORD32 } },
+	{ { "epr-19046a.15", 0x75be7b7a, MAINCPU, 0x000000, WORD32 }, { "epr-19047a.16", 0x1f5541e2, MAINCPU, 0x000002, WORD32 } },
+};
+const char *const PROGRAM_NAMES[3] = { "Export", "USA", "Japón" };
 const rom ROMS[] = {
-	{ "epr-18385.12", 0x78ed2d41, MAINCPU, 0x000000, WORD32 },
-	{ "epr-18386.13", 0x3418f428, MAINCPU, 0x000002, WORD32 },
-	{ "epr-18387.14", 0x124a8453, MAINCPU, 0x040000, WORD32 },
-	{ "epr-18388.15", 0x8d347980, MAINCPU, 0x040002, WORD32 },
-	{ "mpr-17560.10", 0xd1389864, MAIN_DATA, 0x000000, WORD32 },
-	{ "mpr-17561.11", 0xb98d0101, MAIN_DATA, 0x000002, WORD32 },
-	{ "mpr-17558.8", 0x4b15f5a6, MAIN_DATA, 0x400000, WORD32 },
-	{ "mpr-17559.9", 0xd3264de6, MAIN_DATA, 0x400002, WORD32 },
-	{ "mpr-17566.6", 0xfb41ef98, MAIN_DATA, 0x800000, WORD32 },
-	{ "mpr-17567.7", 0xc3396922, MAIN_DATA, 0x800002, WORD32 },
-	{ "mpr-17564.4", 0xd8062489, MAIN_DATA, 0xc00000, WORD32 },
-	{ "mpr-17565.5", 0x0517c6e9, MAIN_DATA, 0xc00002, WORD32 },
-	{ "mpr-17554.16", 0x27896d82, POLYGONS, 0x000000, WORD32 },
-	{ "mpr-17548.20", 0xc95facc2, POLYGONS, 0x000002, WORD32 },
-	{ "mpr-17555.17", 0x4df2810b, POLYGONS, 0x400000, WORD32 },
-	{ "mpr-17549.21", 0xe0bce0e6, POLYGONS, 0x400002, WORD32 },
-	{ "mpr-17556.18", 0x41a47616, POLYGONS, 0x800000, WORD32 },
-	{ "mpr-17550.22", 0xc36ff3f5, POLYGONS, 0x800002, WORD32 },
-	{ "mpr-17553.25", 0x5da1c5d3, TEXTURES, 0x000000, WORD32 },
-	{ "mpr-17552.24", 0xe91e7427, TEXTURES, 0x000002, WORD32 },
-	{ "mpr-17547.27", 0xbe940431, TEXTURES, 0x800000, WORD32 },
-	{ "mpr-17546.26", 0x042a194b, TEXTURES, 0x800002, WORD32 },
-	{ "epr-17574.30", 0x4d4c3a55, AUDIOCPU, 0x000000, WORDSWAP },
-	{ "mpr-17573.31", 0xe43557fe, SAMPLES, 0x000000, WORDSWAP },
-	{ "mpr-17572.32", 0x4febecc8, SAMPLES, 0x200000, WORDSWAP },
-	{ "mpr-17571.36", 0x51caa584, SAMPLES, 0x400000, WORDSWAP },
-	{ "mpr-17570.37", 0xbccd324b, SAMPLES, 0x600000, WORDSWAP },
-	{ "opr-14742a.45", 0x90c6b117, COPRO_TABLES, 0x000000, WORD32 },
-	{ "opr-14743a.46", 0xae7f446b, COPRO_TABLES, 0x000002, WORD32 },
-	{ "opr-14744.58", 0x730ea9e0, OTHER_DATA, 0x000000, WORD32 },
-	{ "opr-14745.59", 0x4c934d96, OTHER_DATA, 0x000002, WORD32 },
-	{ "opr-14746.62", 0x2a266cbd, OTHER_DATA, 0x040000, WORD32 },
-	{ "opr-14747.63", 0xa4ad5e19, OTHER_DATA, 0x040002, WORD32 },
-	{ "mpr-16310.15", 0xc078a780, VIDEO_UNK, 0x000000, BYTE32 },
-	{ "mpr-16311.16", 0x452a492b, VIDEO_UNK, 0x000001, BYTE32 },
-	{ "mpr-16312.14", 0xa25fef5b, VIDEO_UNK, 0x000002, BYTE32 },
+	{ "mpr-19050.11", 0xe6af2b61, MAIN_DATA, 0x000000, WORD32 },
+	{ "mpr-19051.12", 0x14b88961, MAIN_DATA, 0x000002, WORD32 },
+	{ "mpr-19048.9", 0x02180215, MAIN_DATA, 0x800000, WORD32 },
+	{ "mpr-19049.10", 0xdb7eecd6, MAIN_DATA, 0x800002, WORD32 },
+	{ "mpr-19052.17", 0xd7f27216, POLYGONS, 0x000000, WORD32 },
+	{ "mpr-19053.21", 0x1f328465, POLYGONS, 0x000002, WORD32 },
+	{ "mpr-19055.27", 0x85a57d49, TEXTURES, 0x000000, WORD32 },
+	{ "mpr-19054.25", 0x05366277, TEXTURES, 0x000002, WORD32 },
+	{ "mpr-19056.31", 0x22a22918, AUDIOCPU, 0x000000, WORDSWAP },
+	{ "mpr-19057.32", 0x64809438, SAMPLES, 0x000000, WORDSWAP },
+	{ "mpr-19058.34", 0xe237c11c, SAMPLES, 0x400000, WORDSWAP },
 };
 
 void place(std::vector<uint8_t> &r, const rom &ro, const std::vector<uint8_t> &d)
@@ -161,30 +143,41 @@ result load(const std::string &path)
 {
 	result res;
 	zip z;
-	if (!z.open(path)) { res.error = "Couldn't read " + path + " as a zip file."; return res; }
+	if (!z.open(path)) { res.error = "No se puede leer " + path + " como zip."; return res; }
 	for (int r = 0; r < N_REGIONS; r++) res.regions[r].assign(REGIONS[r].size, REGIONS[r].fill);
 	int bad = 0;
 	std::vector<uint8_t> d;
-	for (const rom &ro : ROMS) {
-		rom_status st{ ro.name, ro.crc, ro.region, ro.offset, rom_status::OK };
-		// by CRC first (any name), then report a same-named file with other contents
+	// Por CRC primero (con cualquier nombre); si no está, se informa de un archivo del mismo nombre con otro contenido
+	auto find = [&](const rom &ro, rom_status &st) -> const entry * {
 		const entry *e = nullptr;
 		for (const entry &x : z.entries) if (x.crc == ro.crc && x.name == ro.name) { e = &x; break; }
 		if (!e) for (const entry &x : z.entries) if (x.crc == ro.crc) { e = &x; break; }
 		if (!e) {
 			st.state = rom_status::MISSING;
 			for (const entry &x : z.entries) if (x.name == ro.name) st.state = rom_status::WRONG;
-		} else if (!z.read(*e, d)) {
-			st.state = rom_status::DAMAGED;
-		} else {
-			place(res.regions[ro.region], ro, d);
 		}
+		return e;
+	};
+	auto load_rom = [&](const rom &ro) {
+		rom_status st{ ro.name, ro.crc, ro.region, ro.offset, rom_status::OK };
+		const entry *e = find(ro, st);
+		if (e && !z.read(*e, d)) st.state = rom_status::DAMAGED;
+		else if (e) place(res.regions[ro.region], ro, d);
 		if (st.state != rom_status::OK) {
-			if (!bad++) res.error = "This isn't a complete Virtua Fighter 2 (Version 2.1) set, MAME's \"vf2\". Not usable:";
+			if (!bad++) res.error = "No es un set completo de Last Bronx (el \"lastbrnx\" de MAME). Falta o está mal:";
 			res.error += std::string(" ") + ro.name;
 		}
 		res.roms.push_back(st);
+	};
+	// El programa: la primera versión que esté entera en el zip (Export si no hay ninguna)
+	int version = 0;
+	for (int v = 0; v < 3; v++) {
+		rom_status st{};
+		if (find(PROGRAMS[v][0], st) && find(PROGRAMS[v][1], st)) { version = v; break; }
 	}
+	res.version = PROGRAM_NAMES[version];
+	for (const rom &ro : PROGRAMS[version]) load_rom(ro);
+	for (const rom &ro : ROMS) load_rom(ro);
 	res.ok = bad == 0;
 	return res;
 }

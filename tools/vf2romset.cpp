@@ -17,7 +17,7 @@ int main(int argc, char **argv)
 		prev = s.region;
 		printf("  [%s] %-14s crc %08x at %07x  %s\n", s.state == s.OK ? "x" : " ", s.name.c_str(), s.crc, s.offset, state[s.state]);
 	}
-	printf("%zu ROMs: %s\n", r.roms.size(), r.ok ? "complete" : r.error.c_str());
+	printf("%zu ROMs (programa %s): %s\n", r.roms.size(), r.version, r.ok ? "complete" : r.error.c_str());
 	if (r.ok && argc > 2) {
 		std::filesystem::create_directories(argv[2]);
 		for (int i = 0; i < romset::N_REGIONS; i++) {

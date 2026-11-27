@@ -58,6 +58,7 @@
 //     --interp           the i960 on MAME's interpreter (the default: recompiled to native code at
 //                        start-up, src/rec); --cpp the recompiled C++ (vf2run-rec only: make rec)
 //     --watch            the boot's milestones (the instruction hook: the interpreter)
+//     --no-3d            no dibujar el 3D (para medir la velocidad de la emulación sola)
 //     --cov file         coverage for the recompiler (tools/recomp): every instruction run ("pc A N")
 //                        and every change of flow the code doesn't spell out ("edge A B": returns,
 //                        jumps and calls through registers, interrupts). Appends.
@@ -120,6 +121,7 @@ int main(int argc, char **argv)
 	bool only_2d = false, free_play = false, sound = false, byte_link = false;
 	int version = -1;
 	std::string cov_path;
+	bool no_3d = false;
 	bool watch_milestones = false;
 	enum { CPU_NATIVE, CPU_INTERP, CPU_CPP } cpu_mode = CPU_NATIVE;
 	int scale = 1;
@@ -199,6 +201,7 @@ int main(int argc, char **argv)
 		else if (a == "--version") version = atoi(next());
 		else if (a == "--watch") watch_milestones = true;
 		else if (a == "--interp") cpu_mode = CPU_INTERP;
+		else if (a == "--no-3d") no_3d = true;
 		else if (a == "--cpp") cpu_mode = CPU_CPP;
 		else if (a == "--cov") cov_path = next();
 		else if (a == "--byte-link") byte_link = true;
@@ -221,6 +224,7 @@ int main(int argc, char **argv)
 	romset::result roms = romset::load(argv[1]);
 	if (!roms.ok) { fprintf(stderr, "%s\n", roms.error.c_str()); return 1; }
 	model2a m(std::move(roms));
+	if (no_3d) m.set_draw_3d(false);   // (Last Bronx: medir la emulación sin el 3D en la CPU)
 	if (const char *hn = getenv("VF2_HUD_NAMES")) {   // (tests: "P1NAME,P2NAME" under the energy bars, as netplay shows them)
 		const std::string v = hn;
 		const size_t comma = v.find(',');

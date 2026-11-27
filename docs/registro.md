@@ -53,12 +53,27 @@
   53 s con el i960 y el SHARC interpretados (unos 57 fps, el ritmo real es 57,5).
 - Pendiente de comprobar contra MAME (`-nodrc`) frame a frame.
 
+### Mapa del recompilador y host (misma fecha)
+
+- Cobertura con nuestro runner (`vf2run --interp --cov`, a velocidad real, en lugar de la
+  traza de MAME, que se abandonó): modo demo y cuatro partidas al azar
+  (`tools/lb_script.py`): 40 649 instrucciones distintas, todas dentro del análisis estático.
+  Sin thunks. Las "aristas fuera de tabla" de dos `switch` son interrupciones (`0xc30`).
+- `src/rec/lastbronx_map.cpp` sustituye al mapa de VF2; `make map` lo regenera.
+- **Comprobación nativo frente a intérprete**: 20 002 frames de una partida al azar
+  (`build/cov/s/1p_2.txt`) idénticos (IP, registros, IRQ, hash de la RAM de trabajo).
+  Ojo: `--frames-log` escribe en stderr; la primera comparación (3000 frames, commit
+  b6dfcf5) comparó ficheros vacíos y no valía.
+- Host (`build/bin/vf2`): ROM `lastbrnx.zip`, título y carpeta de datos de Last Bronx, 4:3
+  por defecto, sin el fondo pintado de VF2. Lo propio de VF2 en la máquina, apagado con
+  `VF2_FEATURES`. El 3D va en la GPU con Vulkan (RADV) e idéntico al de la CPU.
+- Controles: Last Bronx usa los puertos de VF2 en MAME (P 0x01, K 0x02, G 0x04): la
+  configuración de mandos de vf2 vale tal cual.
+
 ### Siguiente
 
 1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
-2. Mapa del recompilador para Last Bronx (`lbdis` + cobertura) en lugar de `vf2_map.cpp`.
-3. Quitar o adaptar lo propio de VF2 en la máquina y el host (luchadores aleatorios,
-   nombres del HUD, fondos de pantalla ancha, ajustes del backup RAM, controles: Last
-   Bronx usa Guard/Punch/Kick).
+2. Quitar del menú las opciones de VF2 (trucos, luchadores aleatorios, ajustes de VF2,
+   juego online de VF2) y los textos e iconos de VF2.
 4. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
 5. Velocidad: el SHARC interpretado es lo más caro.

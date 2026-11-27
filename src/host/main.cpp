@@ -665,7 +665,7 @@ hotkey read_inputs(model2a &m, SDL_Gamepad *pads[2], pad_state ps[2], const play
 		down_was = down; start_was = start;
 	}
 	if (service_frames > 0) { in[0] |= IN0_SERVICE; service_frames--; }
-	if (g_test_pending && m.game_mode() >= 3) { g_test_pending = false; g_test_frames = 10; }   // (past the boot)
+	if (g_test_pending && (!model2a::VF2_FEATURES || m.game_mode() >= 3)) { g_test_pending = false; g_test_frames = 10; }   // (past the boot; Last Bronx: ya)
 	if (g_test_frames > 0) { in[0] |= IN0_TEST; g_test_frames--; }
 	test_ago = (in[0] & IN0_TEST) ? 0 : test_ago + 1;
 	static const bool vjoy_log = getenv("VF2_TEST_VJOY") != nullptr;   // (tests: player 1's controls as they change)
@@ -1605,9 +1605,11 @@ int main(int argc, char **argv)
 		// (Arcade settings > Debug mode: never on in the boot's frames, which a restart that turned it off ran with it
 		// on, from the frame before. The main loop turns it on again, offline, from the first frame after.)
 		m.set_debug_mode(false);
-		if (m.assignment(model2a::game_assignment::difficulty) < 0) {
+		// (Last Bronx: sus ajustes están en la EEPROM, que el juego escribe en sus primeros ~15 frames)
+		auto settings_ready = [&] { return model2a::VF2_FEATURES ? m.assignment(model2a::game_assignment::difficulty) >= 0 : m.lb_get(model2a::lb_setting::difficulty) >= 0; };
+		if (!settings_ready()) {
 			m.reset();
-			for (int i = 0; i < 120 && m.assignment(model2a::game_assignment::difficulty) < 0; i++) m.run_frame();
+			for (int i = 0; i < 300 && !settings_ready(); i++) m.run_frame();
 			// A new player's game starts on Version 2.1 (the factory's is the original game, NORMAL):
 			// only here, the board's first run, when the game has just written its settings; a
 			// player's own choice after that (the menu's Version, the test mode) is kept. (The
@@ -3720,6 +3722,12 @@ int main(int argc, char **argv)
 	static_assert(std::tuple_size_v<decltype(assign_before)::value_type> == N_ASSIGN + 5);
 	auto assignments_now = [&] {
 		std::array<int, N_ASSIGN + 5> v;
+		if (!model2a::VF2_FEATURES) {   // Last Bronx: sus ajustes de la EEPROM (11), y el modo debug (apagado)
+			static_assert(int(model2a::lb_setting::N) == N_ASSIGN + 4);
+			for (int i = 0; i < int(model2a::lb_setting::N); i++) v[i] = m.lb_get(model2a::lb_setting(i));
+			v[N_ASSIGN + 4] = cfg.debug_mode;
+			return v;
+		}
 		for (int i = 0; i < N_ASSIGN; i++) v[i] = m.assignment(ga(i));
 		v[N_ASSIGN] = cfg.ring;
 		v[N_ASSIGN + 1] = cfg.secret;   // (Cheats: the select sets the fighter as it opens, so it restarts too)
@@ -3762,6 +3770,61 @@ int main(int argc, char **argv)
 		p.items.push_back({ tr::A_DEBUG, tr::A_DEBUG_HELP,
 			[&] { return on_off(cfg.debug_mode); },
 			[&](int) { cfg.debug_mode = !cfg.debug_mode; cfg_dirty = true; } });   // (applied as the game restarts)
+		p.items.push_back({ tr::A_SERVICE, tr::A_SERVICE_HELP,
+			{}, {}, [&] { menu.close(); paused = false; g_test_pending = true; } });
+		p.items.push_back(back_item());
+		return p;
+	};
+	// ---- Last Bronx: los ajustes de su modo test (GAME y COIN ASSIGNMENTS, en la EEPROM: model2a::lb_*). El juego los
+	// lee al arrancar: al cerrar el menú tras un cambio se reinicia (assign_before). Partida gratis es el estilo de
+	// juego PC (el arranque pone FREE PLAY y guarda las monedas del arcade en settings.ini, arcade_coins) ----
+	auto lb_arcade_page = [&] {
+		if (!assign_before) assign_before = assignments_now();
+		using lb = model2a::lb_setting;
+		menu_page p{ tr::P_ARCADE, "", {} };
+		auto setting = [&](tr::text label, tr::text help, lb s, std::function<std::string(int)> name) {
+			const auto &info = model2a::LB_SETTINGS[int(s)];
+			p.items.push_back({ label, help,
+				[&m, s, name] { const int v = m.lb_get(s); return v < 0 ? std::string("-") : name(v); },
+				[&m, s, info](int d) {
+					const int v = m.lb_get(s);
+					if (v < 0) return;
+					const int n = info.hi - info.lo + 1;
+					m.lb_set(s, info.lo + ((v - info.lo + d) % n + n) % n);
+				} });
+		};
+		auto on_off_v = [&](int v) { return on_off(v != 0); };
+		p.items.push_back({ tr::LB_FREE_PLAY, tr::LB_FREE_PLAY_HELP,
+			[&] { return on_off(!cfg.arcade); },
+			[&](int) {
+				cfg.arcade = !cfg.arcade; g_pc_mode = !cfg.arcade; cfg_dirty = true;
+				apply_play_style();
+				reset_game();   // (el arranque pone o quita FREE PLAY según el estilo)
+			} });
+		p.items.push_back({ tr::LB_COINS, tr::LB_COINS_HELP,
+			[&] {
+				const int v = m.lb_get(lb::coin_table);
+				if (v < 0 || g_pc_mode) return std::string("-");
+				return v == 1 ? std::string(tr::LB_COINS_ONE) : tr::fill(tr::LB_COINS_N, { { "n", std::to_string(v) } });
+			},
+			[&](int d) {
+				const int v = m.lb_get(lb::coin_table);
+				if (v < 0 || g_pc_mode) return;
+				m.lb_set(lb::coin_table, (v - 1 + d + 26) % 26 + 1);   // (#1-#26: #27, FREE PLAY, es Partida gratis)
+			} });
+		// CREDIT TO START / CONTINUE: 1-7 son 1/1, 2/1, 3/1, 3/2, 4/1, 4/2, 4/3 (visto en el modo test)
+		static const char *CREDITS[] = { "1 / 1", "2 / 1", "3 / 1", "3 / 2", "4 / 1", "4 / 2", "4 / 3" };
+		setting(tr::LB_CREDITS, tr::LB_CREDITS_HELP, lb::credits, [](int v) { return std::string(CREDITS[v - 1]); });
+		setting(tr::LB_CHUTES, tr::LB_CHUTES_HELP, lb::chute_type, [](int v) { return std::string(v ? tr::LB_INDIVIDUAL : tr::LB_COMMON); });
+		static const tr::text DIFFICULTY[] = { tr::A_EASY, tr::A_NORMAL, tr::A_HARD, tr::A_HARDEST };
+		setting(tr::A_DIFFICULTY, tr::A_DIFFICULTY_HELP, lb::difficulty, [](int v) { return std::string(DIFFICULTY[v]); });
+		setting(tr::A_ROUNDS_CPU, tr::A_ROUNDS_CPU_HELP, lb::match_cpu, [](int v) { return std::to_string(v); });
+		setting(tr::A_ROUNDS_VS, tr::A_ROUNDS_VS_HELP, lb::match_vs, [](int v) { return std::to_string(v); });
+		setting(tr::A_DEMO_SOUND, tr::A_DEMO_SOUND_HELP, lb::advertise_sound, on_off_v);
+		setting(tr::LB_VS_FINISH, tr::LB_VS_FINISH_HELP, lb::vs_finish, on_off_v);
+		setting(tr::LB_SURVIVAL, tr::LB_SURVIVAL_HELP, lb::survival, on_off_v);
+		setting(tr::LB_CUT_CROSS, tr::LB_CUT_CROSS_HELP, lb::cut_cross_street, on_off_v);
+		setting(tr::LB_VOLUME, tr::LB_VOLUME_HELP, lb::volume, [](int v) { return std::to_string(v); });
 		p.items.push_back({ tr::A_SERVICE, tr::A_SERVICE_HELP,
 			{}, {}, [&] { menu.close(); paused = false; g_test_pending = true; } });
 		p.items.push_back(back_item());
@@ -4476,6 +4539,7 @@ int main(int argc, char **argv)
 		// Last Bronx: los ajustes de la recreativa, el juego online y los trucos son los de VF2 (su
 		// bloque de ajustes, su RAM, su protocolo): fuera hasta tener los de Last Bronx
 		if (model2a::VF2_FEATURES) p.items.push_back({ tr::M_ARCADE, tr::M_ARCADE_HELP, {}, {}, [&] { menu.push(arcade_page()); } });
+		else p.items.push_back({ tr::M_ARCADE, tr::LB_ARCADE_HELP, {}, {}, [&] { menu.push(lb_arcade_page()); } });
 		online_at = int(p.items.size());
 		if (model2a::VF2_FEATURES) p.items.push_back({ tr::P_ONLINE, tr::M_ONLINE_HELP, {}, {}, [&] { menu.push(online_page()); } });
 		p.items.push_back({ tr::P_CONTROLS, tr::M_CONTROLS_HELP, {}, {}, [&] { menu.push(controls_page()); } });

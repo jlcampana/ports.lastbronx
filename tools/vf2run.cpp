@@ -58,6 +58,8 @@
 //     --interp           the i960 on MAME's interpreter (the default: recompiled to native code at
 //                        start-up, src/rec); --cpp the recompiled C++ (vf2run-rec only: make rec)
 //     --watch            the boot's milestones (the instruction hook: the interpreter)
+//     --lb a=v,...       Last Bronx: ajustes del modo test en la EEPROM (difficulty, advertise_sound, vs_finish,
+//                        survival, match_cpu, match_vs, cut_cross_street, volume, chute_type, credits, coin_table)
 //     --no-3d            no dibujar el 3D (para medir la velocidad de la emulación sola)
 //     --cov file         coverage for the recompiler (tools/recomp): every instruction run ("pc A N")
 //                        and every change of flow the code doesn't spell out ("edge A B": returns,
@@ -122,6 +124,7 @@ int main(int argc, char **argv)
 	int version = -1;
 	std::string cov_path;
 	bool no_3d = false;
+	std::string lb_sets;
 	bool watch_milestones = false;
 	enum { CPU_NATIVE, CPU_INTERP, CPU_CPP } cpu_mode = CPU_NATIVE;
 	int scale = 1;
@@ -202,6 +205,7 @@ int main(int argc, char **argv)
 		else if (a == "--watch") watch_milestones = true;
 		else if (a == "--interp") cpu_mode = CPU_INTERP;
 		else if (a == "--no-3d") no_3d = true;
+		else if (a == "--lb") lb_sets = next();
 		else if (a == "--cpp") cpu_mode = CPU_CPP;
 		else if (a == "--cov") cov_path = next();
 		else if (a == "--byte-link") byte_link = true;
@@ -348,8 +352,27 @@ int main(int argc, char **argv)
 	}
 	if (free_play) {
 		// the first boot writes the settings block; free play is then read at the next boot
-		for (int i = 0; i < 120 && !m.force_free_play() && !m.free_play(); i++) m.run_frame();
+		for (int i = 0; i < 1000 && !m.force_free_play() && !m.free_play(); i++) m.run_frame();
 		fprintf(stderr, m.free_play() ? "free play set\n" : "free play: no settings block\n");
+		m.reset();
+	}
+	if (!lb_sets.empty()) {   // Last Bronx: --lb nombre=valor,... en la EEPROM, y otro arranque
+		static const char *NAMES[] = { "difficulty", "advertise_sound", "vs_finish", "survival", "match_cpu", "match_vs",
+			"cut_cross_street", "volume", "chute_type", "credits", "coin_table" };
+		int i = 0;
+		for (; i < 1000 && m.lb_get(model2a::lb_setting::difficulty) < 0; i++) m.run_frame();
+		fprintf(stderr, "ajustes en la EEPROM tras %d frames\n", i);
+		std::string list = lb_sets + ",";
+		for (size_t at = 0, comma; (comma = list.find(',', at)) != std::string::npos; at = comma + 1) {
+			const std::string kv = list.substr(at, comma - at);
+			const size_t eq = kv.find('=');
+			if (eq == std::string::npos) continue;
+			for (int k = 0; k < int(model2a::lb_setting::N); k++)
+				if (kv.substr(0, eq) == NAMES[k]) {
+					m.lb_set(model2a::lb_setting(k), atoi(kv.c_str() + eq + 1));
+					fprintf(stderr, "ajuste %s = %d\n", NAMES[k], m.lb_get(model2a::lb_setting(k)));
+				}
+		}
 		m.reset();
 	}
 	bool ready_seen = false;

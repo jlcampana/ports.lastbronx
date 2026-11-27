@@ -154,19 +154,82 @@ u32 settings_from(const std::vector<u8> &b)
 bool settings_valid(const std::vector<u8> &b) { return settings_from(b) != 0; }
 }
 
-bool model2a::free_play() const
-{
-	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
-	return settings_valid(m_backup) && m_backup[SETTINGS_COIN] == FREE_PLAY;
+// ---------------------------------------------------------------------------------------------
+// Last Bronx: los ajustes del modo test en la EEPROM (encontrados cambiando cada uno en el modo
+// test y comparando la EEPROM; la suma es la del programa, 0x3dda0: un CRC por tabla, la tabla de
+// 256 palabras en la ROM 0x3d4d0, desde 0xdebdeb00). Ver docs/ajustes.md.
+// ---------------------------------------------------------------------------------------------
+
+const model2a::lb_setting_info model2a::LB_SETTINGS[int(lb_setting::N)] = {
+	{ 0x1d, 0, 3 },    // GAME DIFFICULTY: 0 EASY, 1 NORMAL, 2 HARD, 3 HARDEST
+	{ 0x1b, 0, 1 },    // ADVERTISE SOUND
+	{ 0x1e, 0, 1 },    // VS FINISH
+	{ 0x1f, 0, 1 },    // SURVIVAL MODE
+	{ 0x20, 2, 5 },    // MATCH POINT(CPU)
+	{ 0x21, 2, 5 },    // MATCH POINT(VS)
+	{ 0x22, 0, 1 },    // CUT CROSS STREET
+	{ 0x24, 0, 7 },    // MASTER VOLUME
+	{ 0x12, 0, 1 },    // COIN CHUTE TYPE: 0 COMMON, 1 INDIVIDUAL
+	{ 0x13, 1, 7 },    // CREDIT TO START / CREDIT TO CONTINUE
+	{ 0x15, 1, 27 },   // COIN/CREDIT SETTING #1-#27 (#27: FREE PLAY)
+};
+
+namespace {
+constexpr int LB_SUM = 0x08, LB_DATA = 0x0a, LB_LEN = 58, LB_COPY = 0x3c;
+u8 ee_byte(const u16 *cells, int b) { return u8(cells[b >> 1] >> ((b & 1) * 8)); }
+void ee_set(u16 *cells, int b, u8 v) { u16 &c = cells[b >> 1]; c = (b & 1) ? u16((c & 0x00ff) | (v << 8)) : u16((c & 0xff00) | v); }
 }
 
-bool model2a::force_free_play() { return set_coin_setting(FREE_PLAY); }
+// La suma del programa (0x3dda0) sobre los 58 bytes de datos
+static u16 lb_sum(const std::vector<u8> &rom, const u16 *cells, int from)
+{
+	auto table = [&](u32 i) { const u32 a = 0x3d4d0 + i * 2; return a + 1 < rom.size() ? u32(rom[a] | rom[a + 1] << 8) : 0u; };
+	u32 g0 = 0xdebdeb00;
+	for (int i = 0; i < LB_LEN; i++) {
+		const u32 g4 = table(g0 >> 24);
+		g0 = ((g0 + ee_byte(cells, from + i)) << 8) ^ (g4 << 16);
+	}
+	g0 = (g0 << 8) ^ (table(g0 >> 24) << 16);
+	return u16(g0 >> 16);
+}
 
-int model2a::coin_setting() const { return settings_valid(m_backup) ? m_backup[SETTINGS_COIN] : -1; }
+static bool lb_valid(const std::vector<u8> &rom, const u16 *cells)
+{
+	static const char HEAD[] = "S32Ai!";
+	for (int i = 0; i < 6; i++) if (ee_byte(cells, i) != u8(HEAD[i])) return false;
+	return lb_sum(rom, cells, LB_DATA) == u16(ee_byte(cells, LB_SUM) | ee_byte(cells, LB_SUM + 1) << 8);
+}
+
+int model2a::lb_get(lb_setting s) const
+{
+	if (!lb_valid(m_rom, m_eeprom.cells)) return -1;
+	const lb_setting_info &i = LB_SETTINGS[int(s)];
+	return std::clamp(int(ee_byte(m_eeprom.cells, i.at)), i.lo, i.hi);
+}
+
+bool model2a::lb_set(lb_setting s, int v)
+{
+	if (!lb_valid(m_rom, m_eeprom.cells)) return false;
+	const lb_setting_info &i = LB_SETTINGS[int(s)];
+	v = std::clamp(v, i.lo, i.hi);
+	if (ee_byte(m_eeprom.cells, i.at) == v) return false;
+	ee_set(m_eeprom.cells, i.at, u8(v));
+	const u16 sum = lb_sum(m_rom, m_eeprom.cells, LB_DATA);
+	ee_set(m_eeprom.cells, LB_SUM, u8(sum));
+	ee_set(m_eeprom.cells, LB_SUM + 1, u8(sum >> 8));
+	for (int b = LB_SUM; b < LB_DATA + LB_LEN; b++) ee_set(m_eeprom.cells, b + LB_COPY, ee_byte(m_eeprom.cells, b));   // la copia
+	return true;
+}
+
+bool model2a::free_play() const { return lb_get(lb_setting::coin_table) == COIN_FREE_PLAY + 1; }
+
+bool model2a::force_free_play() { return set_coin_setting(COIN_FREE_PLAY); }
+
+int model2a::coin_setting() const { const int v = lb_get(lb_setting::coin_table); return v < 0 ? -1 : v - 1; }
 
 bool model2a::set_coin_setting(int v)
 {
-	if (!VF2_FEATURES) return false;   // Last Bronx: propio de VF2
+	if (!VF2_FEATURES) return lb_set(lb_setting::coin_table, v + 1);   // Last Bronx: en la EEPROM
 	const u32 from = settings_from(m_backup);
 	if (!from || v < 0 || v > FREE_PLAY || m_backup[SETTINGS_COIN] == v) return false;
 	m_backup[SETTINGS_COIN] = u8(v);

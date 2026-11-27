@@ -291,7 +291,8 @@ public:
 	bool free_play() const;
 	// The coin/credit setting itself (0-based: 0, a coin a credit, is the factory's; 25 is FREE
 	// PLAY), -1 when there are no settings yet; set_ is false when nothing changed.
-	static constexpr int COIN_FACTORY = 0, COIN_FREE_PLAY = 0x19;
+	// (Last Bronx: en su EEPROM, COIN/CREDIT SETTING #1-#27; aquí de 0: 26 es #27, FREE PLAY)
+	static constexpr int COIN_FACTORY = 0, COIN_FREE_PLAY = 26;
 	int coin_setting() const;
 	bool set_coin_setting(int v);
 	// The test mode's GAME ASSIGNMENT, in the same block (0x3340-0x335c, with a CRC-16 of its own
@@ -301,6 +302,17 @@ public:
 	// the switches 0 off, 1 on. version: 0 NORMAL, 1 VERSION 2.1. vs_finish: 1 ends the game for
 	// both players after a versus match (0: the winner plays on).
 	enum class game_assignment { match_1p, match_vs, difficulty, advertise_sound, continues, version, vs_finish };
+
+	// Last Bronx: los ajustes del modo test (GAME ASSIGNMENTS y COIN ASSIGNMENTS), en la EEPROM
+	// 93C46: bloque con cabecera "S32Ai!", suma en 0x08 y datos desde 0x0a (58 bytes), y una copia
+	// igual 0x3c bytes después (docs/ajustes.md). El juego los lee al arrancar: reset() tras un
+	// cambio. lb_get da -1 si el juego aún no ha escrito sus ajustes; lb_set, false si no cambia nada.
+	enum class lb_setting { difficulty, advertise_sound, vs_finish, survival, match_cpu, match_vs, cut_cross_street,
+		volume, chute_type, credits, coin_table, N };
+	struct lb_setting_info { u8 at; int lo, hi; };
+	static const lb_setting_info LB_SETTINGS[int(lb_setting::N)];
+	int lb_get(lb_setting s) const;
+	bool lb_set(lb_setting s, int v);
 	int assignment(game_assignment a) const;
 	bool set_assignment(game_assignment a, int v);
 	// Rounds to win (vs player) set in a copy of the backup RAM (backup_ram()'s), its CRC with it, the board's own

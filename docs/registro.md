@@ -33,6 +33,17 @@
   del geometrizador (`0x1b10`, 3 442). `tools/sharcdis.cpp` los extrae y desensambla.
   Ver `docs/sharc.md`.
 
+### Fork de vf2-recomp y SHARC (misma fecha)
+
+- Decisiones del usuario: fork de vf2-recomp, SDL3 GPU sobre Vulkan, licencia MIT.
+- Importado el árbol de vf2-recomp (salvo `android/`); compila y sigue siendo VF2.
+- `src/core/sharc.*`: el intérprete SHARC de MAME sin framework ni DRC, con interfaz de
+  bus (memoria externa, temporizadores, FLAG, sincronización). `tools/sharctest.cpp` hace
+  la subida del i960 por el IOP: el programa queda idéntico a la ROM y el SHARC arranca,
+  inicializa y espera la FIFO en `0x20118` (`IF FLAG0_IN, JUMP (self)`), como debe.
+- Ojo: MAME ejecuta este SHARC con su DRC; para comparar frame a frame con nuestro
+  intérprete la referencia tiene que ser `mame -nodrc`.
+
 ### Siguiente
 
 1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).

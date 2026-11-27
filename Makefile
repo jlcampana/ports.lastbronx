@@ -135,7 +135,14 @@ $(BIN)/sharcdis: $(call objs,tools/sharcdis.cpp third_party/mame/sharc/sharc_das
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS)
 
-lbtools: $(BIN)/lbdis $(BIN)/lbcov $(BIN)/sharcdis
+# El SHARC de MAME sin el framework (src/core/sharc.*)
+SHARC = src/core/sharc.cpp third_party/mame/sharc/sharcops_table.cpp third_party/mame/sharc/sharc_dasm.cpp
+$(OBJ)/src/core/sharc.o $(OBJ)/third_party/mame/sharc/sharcops_table.o: CXXFLAGS += -Isrc/core $(GAME_FLAGS)
+$(BIN)/sharctest: $(call objs,tools/sharctest.cpp $(SHARC) src/core/mame_shim.cpp)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS)
+
+lbtools: $(BIN)/lbdis $(BIN)/lbcov $(BIN)/sharcdis $(BIN)/sharctest
 .PHONY: lbtools
 
 $(BIN)/vf2run: $(call objs,tools/vf2run.cpp src/host/stb_image_impl.cpp $(MACHINE) $(HOST) $(CORE) $(GEN_NONE) $(M68000)) $(SLJIT_OBJ)

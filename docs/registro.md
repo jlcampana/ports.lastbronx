@@ -12,12 +12,24 @@
 - Referencias en `ref/`: vf3-recomp (MIT), Keisho (GPLv3), driver `model2`
   de MAME.
 
+### Desensamblador y análisis (misma fecha)
+
+- Encontrado **vf2-recomp** (MIT, mismo autor que vf3-recomp): Virtua Fighter 2 en
+  Model 2A, con el i960 recompilado (SLJIT al arrancar, o C++ para desarrollo), y el
+  resto de la placa portado de MAME (BSD-3): i960, 68000, SCSP, geometrizador y
+  renderer de Model 2, tiles de System 24. Es la base natural: a Model 2B le cambia el
+  coprocesador (SHARC en vez de TGP). Clonado en `ref/vf2-recomp`.
+- Tomados de vf2-recomp: el shim de MAME, el decodificador y el analizador del i960;
+  de MAME el core i960 y su desensamblador; SLJIT. Ver `third_party/README.md`.
+- `tools/lbdis.cpp`: desensamblador (MAME) y análisis: tablas del procesador, reinicio
+  IAC, punteros en la ROM, barrido lineal, tablas de `switch`, retornos de hoja.
+  Resultado y detalles del programa en `docs/i960.md`.
+- `tools/lbcov.cpp` + `tools/cobertura.sh`: cobertura real con el depurador de MAME.
+  Lanzada una de 120 s del modo attract (unas 3 h).
+
 ### Siguiente
 
-1. Desensamblador i960 propio (`tools/`), validado contra MAME (`mame -debug`).
-2. Recorrer el código desde `0x730`, la tabla de interrupciones y la de
-   fallos y la SAT para descubrir funciones (análisis de flujo).
-3. Localizar el programa del SHARC (lo que el i960 sube a `0x008c0000` /
+1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
+2. Localizar el programa del SHARC (lo que el i960 sube a `0x008c0000` /
    `0x00804000`).
-4. Leer `ref/vf3-recomp/docs/step*.md` para seguir su método (medir,
-   núcleo, recompilador, juego).
+3. Plan de port sobre vf2-recomp: Model 2A → 2B (SHARC), host con Vulkan.

@@ -29,10 +29,19 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 
 ## Estructura
 
+- Compilar: `cmake -S . -B build/cmake && cmake --build build/cmake`.
 - `tools/romset.py`: monta las regiones de ROM desde el zip de MAME
   (`build/rom/*.bin`), comprobando SHA1. Ver `docs/roms.md`.
+- `tools/lbdis.cpp`: desensamblador y análisis del i960 (`docs/i960.md`). Uso típico:
+  `build/cmake/lbdis build/rom/maincpu.bin analiza -p -b -c c9100 -l build/lastbronx.s`.
+- `tools/sharcdis.cpp`: extrae y desensambla los programas SHARC (`docs/sharc.md`).
+- `tools/cobertura.sh` + `tools/lbcov.cpp`: cobertura real del i960 con el depurador de
+  MAME (`ROMS=<carpeta con lastbrnx.zip y segabill.zip>`). Muy lenta (~100x).
+- `src/`, `third_party/`: piezas de vf2-recomp y MAME (`third_party/README.md`).
 - `docs/`: hardware, ROMs y registro de trabajo (`docs/registro.md`).
 - `ref/` (no versionado): referencias clonadas.
+  - `ref/vf2-recomp` (MIT): **Virtua Fighter 2 en Model 2A**, i960 recompilado y el
+    resto de la placa portado de MAME. Base principal del port.
   - `ref/vf3-recomp` (MIT): método de recompilación estática; ver sus
     `docs/step*.md`.
   - `ref/Keisho` (GPLv3): emulador de Model 1/2/3 con i960, SHARC, SCSP y
@@ -40,4 +49,5 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
     código si queremos otra licencia.
   - `ref/mame/`: driver `model2` de MAME (BSD-3/GPL), mapa de memoria.
 - ROMs del usuario: `/run/media/pandi/Roms/isos.ports/lastbrox/`
-  (`lastbrnx_mame0228.zip` es el set completo con las tres versiones).
+  (`lastbrnx_mame0228.zip` es el set completo con las tres versiones). MAME 0.289 necesita
+  además `segabill.zip`: `/run/media/pandi/Roms/fullsets/mame/MAME 0.289 ROMs (non-merged)/`.

@@ -502,6 +502,7 @@ bool g_match_board = false;   // (an online match's board: the host's settings a
 // game as ever (a challenger later in it on the game's own stage). Offline only: never on an online match's board.
 static void stage_select(model2a &m, int stage)
 {
+	if (!model2a::VF2_FEATURES) return;   // Last Bronx: es la RAM de VF2
 	constexpr uint32_t LADDER = 0x54;
 	auto &ram = const_cast<std::vector<u8> &>(m.workram());
 	static bool set = false;   // (the count set, for this fight: the game's own again in a 1P game)
@@ -1428,13 +1429,14 @@ int main(int argc, char **argv)
 		if (freopen((data + "/log.txt").c_str(), "w", stderr)) setvbuf(stderr, nullptr, _IONBF, 0);
 	}
 	sysinfo::tune();
-	fprintf(stderr, "Virtua Fighter 2 Recomp %s (%s, online %s) on %s\n", VF2_VERSION, VF2_DATE, vf2net::online_version(VF2_VERSION).c_str(), sysinfo::describe().c_str());
+	fprintf(stderr, "Last Bronx Recomp %s (%s, online %s) on %s\n", VF2_VERSION, VF2_DATE, vf2net::online_version(VF2_VERSION).c_str(), sysinfo::describe().c_str());
 	if (portable) fprintf(stderr, "portable (%s): everything in %s\n", portable, data.c_str());
 	else if (home.find("/AppTranslocation/") != std::string::npos)   // (macOS runs a downloaded app from a hidden copy until it's moved)
 		fprintf(stderr, "run from macOS's hidden copy of the app (App Translocation): a portable.txt beside it isn't seen until the app is moved with the Finder\n");
 	// this one's the copy links go to, and this user's system told it opens them (not in tests)
 	links::running(data);
-	if (!getenv("VF2_HIDDEN") && !getenv("VF2_QUIT_AFTER")) { const std::string said = links::register_scheme(); if (!said.empty()) fprintf(stderr, "%s\n", said.c_str()); }
+	// (Last Bronx: el esquema de enlaces es el del juego online de VF2; registrarlo se lo quitaría a un vf2-recomp instalado)
+	if (model2a::VF2_FEATURES && !getenv("VF2_HIDDEN") && !getenv("VF2_QUIT_AFTER")) { const std::string said = links::register_scheme(); if (!said.empty()) fprintf(stderr, "%s\n", said.c_str()); }
 	const std::string settings_path = data + "/settings.ini";
 	settings cfg;
 	bool cfg_dirty = false;      // saved (as the menu closes, and at exit) only when the player changed something
@@ -3095,7 +3097,7 @@ int main(int argc, char **argv)
 	};
 	if (!menu.init(win, ren, find_assets(data)))
 		fprintf(stderr, "menu: couldn't load assets/ui (the game runs without it)\n");
-	menu.set_footer(std::string("Virtua Fighter 2 Recomp ") + VF2_VERSION + (*VF2_DATE ? std::string(" · ") + VF2_DATE : ""));
+	menu.set_footer(std::string("Last Bronx Recomp ") + VF2_VERSION + (*VF2_DATE ? std::string(" · ") + VF2_DATE : ""));
 	// The render state in use, to the log: at the start, at each change of scale, shape or
 	// antialiasing (the player's or the governor's), each step the governor takes, and as the menu
 	// closes (a fresh start and a run after a change can be told apart from the log alone)
@@ -4471,11 +4473,13 @@ int main(int argc, char **argv)
 		p.items.push_back({ tr::P_DISPLAY, tr::M_DISPLAY_HELP, {}, {}, [&] { menu.push(display_page()); } });
 		p.items.push_back({ tr::P_SOUND, tr::M_SOUND_HELP, {}, {}, [&] { menu.push(sound_page()); } });
 		p.items.push_back({ tr::P_GAME, tr::M_GAME_HELP, {}, {}, [&] { menu.push(game_page()); } });
-		p.items.push_back({ tr::M_ARCADE, tr::M_ARCADE_HELP, {}, {}, [&] { menu.push(arcade_page()); } });
+		// Last Bronx: los ajustes de la recreativa, el juego online y los trucos son los de VF2 (su
+		// bloque de ajustes, su RAM, su protocolo): fuera hasta tener los de Last Bronx
+		if (model2a::VF2_FEATURES) p.items.push_back({ tr::M_ARCADE, tr::M_ARCADE_HELP, {}, {}, [&] { menu.push(arcade_page()); } });
 		online_at = int(p.items.size());
-		p.items.push_back({ tr::P_ONLINE, tr::M_ONLINE_HELP, {}, {}, [&] { menu.push(online_page()); } });
+		if (model2a::VF2_FEATURES) p.items.push_back({ tr::P_ONLINE, tr::M_ONLINE_HELP, {}, {}, [&] { menu.push(online_page()); } });
 		p.items.push_back({ tr::P_CONTROLS, tr::M_CONTROLS_HELP, {}, {}, [&] { menu.push(controls_page()); } });
-		p.items.push_back({ tr::P_CHEATS, tr::M_CHEATS_HELP, {}, {}, [&] { menu.push(cheats_page()); } });
+		if (model2a::VF2_FEATURES) p.items.push_back({ tr::P_CHEATS, tr::M_CHEATS_HELP, {}, {}, [&] { menu.push(cheats_page()); } });
 		p.items.push_back({ tr::M_QUIT, tr::M_QUIT_HELP, {}, {}, [&] { running = false; } });
 		return p;
 	};

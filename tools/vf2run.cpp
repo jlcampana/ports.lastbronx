@@ -320,7 +320,7 @@ int main(int argc, char **argv)
 		else fprintf(copro, "%08x\n", v);
 	};
 	FILE *tgp_trace = tgp_trace_path.empty() ? nullptr : fopen(tgp_trace_path.c_str(), "w");
-	if (tgp_trace) m.tgp().on_instruction = [&](u16 pc) { if (tracing) fprintf(tgp_trace, "%llu %04x\n", (unsigned long long)m.tgp_now(), pc); };
+	if (tgp_trace) m.tgp().on_instruction = [&](uint32_t pc) { if (tracing) fprintf(tgp_trace, "%llu %05x\n", (unsigned long long)m.tgp_now(), pc); };
 	FILE *snd_trace = snd_trace_path.empty() ? nullptr : fopen(snd_trace_path.c_str(), "w");
 	if (snd_trace) m.on_68k_instruction = [&](u32 pc) { if (tracing) fprintf(snd_trace, "%llu %06x\n", (unsigned long long)m.snd_cycles(), pc); };
 	m.set_sound(sound);

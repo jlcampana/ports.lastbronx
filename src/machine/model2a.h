@@ -16,7 +16,7 @@
 // 16 MHz pixels, 656 x 424 per frame, vblank from line 384.
 #pragma once
 #include "../core/i960_device.h"
-#include "../core/mb86233.h"
+#include "../core/sharc.h"
 #include "../rec/i960_native.h"
 #include "../host/romset.h"
 #include "mame_lite.h"
@@ -253,7 +253,7 @@ public:
 	const i960rec::native_stats &native_stats() const { return m_native_stats; }   // the last use_native's
 	void use_interpreter();
 	i960rec::runtime *recompiled() { return m_rec.get(); }
-	mb86233_device &tgp();
+	adsp21062_device &tgp();   // (Last Bronx: el SHARC del coprocesador)
 
 	// Memory, as the i960 sees it (no side effects for RAM; devices are read as the CPU would).
 	u32 peek32(u32 a) { return read_dword(a); }
@@ -489,8 +489,8 @@ public:
 	uint32_t m_uart_bytes = 0;
 
 private:
-	struct tgp_bus;
-	friend struct tgp_bus;
+	struct sharc_glue;
+	friend struct sharc_glue;
 
 	// Save states (save_state): the field list, run both ways; the device memories copied by the 4 KB pages
 	// written since (each page's save number when last written). The RAMs the recompiled code writes directly,
@@ -517,7 +517,7 @@ private:
 	std::unique_ptr<i960rec::runtime> m_rec;
 	i960rec::native_stats m_native_stats;
 	void map_plain_pages(i960rec::runtime &r);
-	std::unique_ptr<tgp_bus> m_tgp;
+	std::unique_ptr<sharc_glue> m_tgp;
 
 	// memory
 	std::vector<u8> m_ram200, m_workram, m_bufferram, m_backup, m_cpuctl;
@@ -549,7 +549,10 @@ private:
 		T_TIMER0, T_TIMER1, T_TIMER2, T_TIMER3,
 		T_IRQ_DELAY,                           // irq_mask_delayed_update
 		T_FIN_EMPTY, T_FIN_FULL, T_FOUT_EMPTY, T_FOUT_FULL,   // the FIFOs' sync timers
-		T_SCSP0,                               // + the SCSP's timers (scsp_device::TIMER_A...)
+		T_SHARC_SYNC,                          // Last Bronx: el SHARC pide sincronizar (FLAG, stall)
+		T_SHARC0,                              // + los temporizadores del SHARC (0: IOP, 1-10: DMA)
+		T_SHARC_END = T_SHARC0 + 11,
+		T_SCSP0 = T_SHARC_END,                 // + the SCSP's timers (scsp_device::TIMER_A...)
 		T_SOUND_UPDATE = T_SCSP0 + int(scsp_device::N_TIMERS),     // the sound manager's 50 Hz update
 		T_LINE0,                               // + line: an input line's synchronize()
 		N_TIMERS = T_LINE0 + N_LINES
@@ -594,13 +597,14 @@ private:
 	void timeslice();
 	void timer_fired(int id);
 
-	// MAME's generic_fifo_u32_device, 8 deep, with model2_tgp_state's callbacks
+	// MAME's generic_fifo_u32_device, 16 deep (2B), with model2b_state's callbacks
 	struct gen_fifo
 	{
 		std::deque<u32> values, extra;
 		bool empty_triggered = false, full_triggered = false;
-		bool is_full() const { return values.size() >= 8; }
+		bool is_full() const { return values.size() >= 16; }
 	};
+	void fifo_flags(bool out);
 	gen_fifo m_fifo_in, m_fifo_out;    // i960 -> TGP, TGP -> i960
 	u32 fifo_pop(bool out);
 	void fifo_push(bool out, u32 v);

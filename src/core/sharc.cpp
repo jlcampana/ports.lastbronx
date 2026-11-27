@@ -839,6 +839,48 @@ void adsp21062_device::execute_run()
 	}
 }
 
+// Last Bronx: estado en bytes
+void adsp21062_device::save_state(std::vector<uint8_t> &out) const
+{
+	out.clear();
+	auto put = [&](const void *p, size_t n) { const uint8_t *b = static_cast<const uint8_t *>(p); out.insert(out.end(), b, b + n); };
+	put(m_core, sizeof(sharc_internal_state));
+	for (const auto &b : m_blocks) put(b.data(), b.size() * 4);
+	put(m_flag_pending_val, sizeof m_flag_pending_val);
+	put(&m_write_stalled_pending_val, sizeof m_write_stalled_pending_val);
+	put(m_flag_pending, sizeof m_flag_pending);
+	put(&m_write_stalled_pending, sizeof m_write_stalled_pending);
+	put(&m_input_update_pending, sizeof m_input_update_pending);
+	put(&m_boot_mode, sizeof m_boot_mode);
+	put(&m_instructions, sizeof m_instructions);
+	const bool se = m_dm_short_view.se;
+	put(&se, sizeof se);
+}
+
+void adsp21062_device::load_state(const std::vector<uint8_t> &in)
+{
+	size_t at = 0;
+	auto get = [&](void *p, size_t n) { if (at + n <= in.size()) memcpy(p, &in[at], n); at += n; };
+	emu_timer *iop = m_core->delayed_iop_timer;
+	constexpr size_t NDMA = sizeof(m_core->dma_op) / sizeof(m_core->dma_op[0]);
+	emu_timer *dma[NDMA];
+	for (size_t i = 0; i < NDMA; i++) dma[i] = m_core->dma_op[i].timer;
+	get(m_core, sizeof(sharc_internal_state));
+	m_core->delayed_iop_timer = iop;
+	for (size_t i = 0; i < NDMA; i++) m_core->dma_op[i].timer = dma[i];
+	for (auto &b : m_blocks) get(b.data(), b.size() * 4);
+	get(m_flag_pending_val, sizeof m_flag_pending_val);
+	get(&m_write_stalled_pending_val, sizeof m_write_stalled_pending_val);
+	get(m_flag_pending, sizeof m_flag_pending);
+	get(&m_write_stalled_pending, sizeof m_write_stalled_pending);
+	get(&m_input_update_pending, sizeof m_input_update_pending);
+	get(&m_boot_mode, sizeof m_boot_mode);
+	get(&m_instructions, sizeof m_instructions);
+	bool se = false;
+	get(&se, sizeof se);
+	m_dm_short_view.se = se;
+}
+
 // Last Bronx: lo que la placa usa en lugar del planificador de MAME
 int adsp21062_device::run(int cycles)
 {

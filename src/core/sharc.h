@@ -15,9 +15,11 @@
 #include "mame_shim.h"
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 
 class sharc_disassembler;
@@ -117,6 +119,12 @@ public:
 	uint32_t pc() const;
 	// Hasta qué punto llegó: instrucciones ejecutadas desde el arranque
 	uint64_t instructions() const { return m_instructions; }
+	// Se llama antes de cada instrucción (trazas), si está puesto
+	std::function<void(uint32_t)> on_instruction;
+	// Estado completo en bytes (registros, memorias internas, entradas pendientes), para el
+	// lockstep y los estados guardados; load_state conserva los temporizadores propios
+	void save_state(std::vector<uint8_t> &out) const;
+	void load_state(const std::vector<uint8_t> &in);
 	// Para pruebas: lectura directa de la memoria interna de programa
 	uint64_t pm_peek(uint32_t a);
 
@@ -346,7 +354,7 @@ private:
 	attotime cycles_to_attotime(int64_t c) const { return attotime{ c }; }
 	void eat_cycles(int c);
 	void debugger_wait_hook() {}
-	void debugger_instruction_hook(offs_t) {}
+	void debugger_instruction_hook(offs_t pc) { if (on_instruction) on_instruction(pc); }
 
 	inline void CHANGE_PC(uint32_t newpc);
 	inline void CHANGE_PC_DELAYED(uint32_t newpc);

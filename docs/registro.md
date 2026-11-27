@@ -44,7 +44,21 @@
 - Ojo: MAME ejecuta este SHARC con su DRC; para comparar frame a frame con nuestro
   intérprete la referencia tiene que ser `mame -nodrc`.
 
+### Last Bronx corre en la máquina 2B (misma fecha)
+
+- `romset` lee el set `lastbrnx` (Export/USA/Japón). `model2a.*` es ya la placa 2B CRX
+  (`docs/model2b.md`).
+- `build/bin/vf2run <lastbrnx.zip> 3000 --interp --png ...`: logo de SEGA, título y el
+  **modo demo en 3D** (Yoko contra Zaimoku en Cross Street) correctos. 3000 frames en
+  53 s con el i960 y el SHARC interpretados (unos 57 fps, el ritmo real es 57,5).
+- Pendiente de comprobar contra MAME (`-nodrc`) frame a frame.
+
 ### Siguiente
 
 1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
-2. Plan de port sobre vf2-recomp: Model 2A → 2B (SHARC), host con Vulkan.
+2. Mapa del recompilador para Last Bronx (`lbdis` + cobertura) en lugar de `vf2_map.cpp`.
+3. Quitar o adaptar lo propio de VF2 en la máquina y el host (luchadores aleatorios,
+   nombres del HUD, fondos de pantalla ancha, ajustes del backup RAM, controles: Last
+   Bronx usa Guard/Punch/Kick).
+4. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
+5. Velocidad: el SHARC interpretado es lo más caro.

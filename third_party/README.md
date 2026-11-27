@@ -21,6 +21,9 @@ salvo `private:` → `protected:` en `i960.h`).
 
 - `mame/i960/`: core Intel 80960 y su desensamblador (copyright-holders:
   Farfetch'd, R. Belmont).
+- `mame/sharc/sharc_dasm.*`: desensamblador del ADSP-2106x SHARC (copyright-holders:
+  Ville Linde), sin cambios. Para compilarlo, `src/core/dasm_shim.h` tiene además
+  `r64()` (lectura de instrucciones de 48 bits).
 
 ## SLJIT (BSD-2-Clause)
 

@@ -27,9 +27,13 @@
 - `tools/lbcov.cpp` + `tools/cobertura.sh`: cobertura real con el depurador de MAME.
   Lanzada una de 120 s del modo attract (unas 3 h).
 
+### Programas SHARC (misma fecha)
+
+- Encontrados en la ROM del i960: el del coprocesador (`0x99f8`, 6 566 instrucciones) y el
+  del geometrizador (`0x1b10`, 3 442). `tools/sharcdis.cpp` los extrae y desensambla.
+  Ver `docs/sharc.md`.
+
 ### Siguiente
 
 1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
-2. Localizar el programa del SHARC (lo que el i960 sube a `0x008c0000` /
-   `0x00804000`).
-3. Plan de port sobre vf2-recomp: Model 2A → 2B (SHARC), host con Vulkan.
+2. Plan de port sobre vf2-recomp: Model 2A → 2B (SHARC), host con Vulkan.

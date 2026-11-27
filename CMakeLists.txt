@@ -21,3 +21,6 @@ add_executable(lbdis tools/lbdis.cpp)
 target_link_libraries(lbdis PRIVATE i960core)
 
 add_executable(lbcov tools/lbcov.cpp)
+
+add_executable(sharcdis tools/sharcdis.cpp third_party/mame/sharc/sharc_dasm.cpp)
+target_link_libraries(sharcdis PRIVATE i960core)

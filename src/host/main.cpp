@@ -85,7 +85,7 @@
 // two frames late), and a new scene once it's whole. --no-scene-sync shows every frame as MAME
 // draws it.
 //
-// Keys:  player 1: arrows, Z guard, X punch, C kick, 1 start
+// Keys:  player 1: arrows, Z guard, X punch, C kick, A guard+punch, S punch+kick, D guard+kick, V all three, 1 start
 //        player 2: I J K L, B guard, N punch, M kick, 2 start (both remapped in Controls)
 //        5 / 6 coins, F2 test, 9 service, Esc the menu, P pause, F3 reset, F4 free camera, F5 render scale,
 //        F6 picture shape, F9 frame timings, F11 (or F, Alt+Enter) fullscreen, F12 a screenshot (Screenshots in

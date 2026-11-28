@@ -114,6 +114,10 @@
 - **La intro anime de la versión de Saturn**: el usuario pasará su copia del juego. Hay que ver el
   formato del vídeo en el disco (probablemente Sega FILM/Cinepak) y reproducirlo antes del
   arranque o desde el menú; sin incluir nada del disco en el repo.
+  Ya está en `assets/video/intro.mkv` (sin versionar): 60 s, VP9 1920x1440 (4:3, 30 fps,
+  reescalado) y AAC estéreo 44,1 kHz. Para reproducirlo: FFmpeg (libavformat/libavcodec,
+  LGPL, enlazado dinámico; en la Deck, dentro del Steam Runtime) o libvpx + un decodificador
+  AAC. Alternativa sin dependencias: recodificarlo a un formato sencillo al instalar.
 - **Desbloquear al jefe final (Red Eye) como luchador**: en el arcade no se puede elegir. Buscar la
   tabla de la selección de personaje y el número del jefe (como el «luchador secreto» de
   vf2-recomp, que pone a Dural en el hueco de Akira), y comprobar que sus movimientos y su

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The app icon: "VF2" in chiselled low-poly letters on a faceted tile, drawn from scratch (no art
-from the game), as vf1-recomp's "VF1". Writes build/icon/icon_<variant>.png at 1024x1024 (the
+"""The app icon: "LB" (Last Bronx) in chiselled low-poly letters on a faceted tile, drawn from
+scratch (no art from the game), as vf2-recomp's "VF2". Writes build/icon/icon_<variant>.png at 1024x1024 (the
 macOS icon grid: an 824px rounded tile with room for the shadow) and choices.png, a sheet of them.
---final <variant> writes the icons the packages use: assets/icon/icon.png, VF2.icns (the Mac app,
-by iconutil) and VF2.ico (the Windows exe). --android <variant> writes the Android app's icons
+--final <variant> writes the icons the packages use: assets/icon/icon.png, LastBronx.icns (the Mac app,
+by iconutil) and LastBronx.ico (the Windows exe). --android <variant> writes the Android app's icons
 (the launcher's own and the adaptive icon's two layers, see android()) into the android/ project.
 
     tools/release/make_icon.py [variant ...]      variants: see PALETTES
@@ -57,28 +57,18 @@ def skew(p):
     return (x * k + ox, y * k + oy)
 
 def strokes():
-    """The letters as quads (in a 1024 design space): each stroke is chiselled separately."""
+    """The letters "LB" as quads (in a 1024 design space): each stroke is chiselled separately."""
     q = []
-    # V: two arms meeting at the bottom
-    q.append([(120, 300), (215, 300), (300, 640), (250, 740)])
-    q.append([(380, 300), (475, 300), (350, 740), (250, 740)][::1])
-    # F: stem, top arm, middle arm
-    q.append([(500, 300), (585, 300), (585, 740), (500, 740)])
-    q.append([(585, 300), (745, 300), (725, 375), (585, 375)])
-    q.append([(585, 480), (695, 480), (675, 550), (585, 550)])
-    # 2: a hook down at the top's left (so it isn't a Z), the top arm (its corner cut), the right
-    # stem's upper half, the diagonal down to the left, the foot
-    q.append([(770, 375), (845, 375), (845, 405), (770, 450)])
-    q.append([(770, 300), (925, 300), (960, 375), (770, 375)])
-    q.append([(880, 375), (960, 375), (960, 470), (880, 500)])
-    q.append([(880, 500), (960, 470), (855, 665), (770, 665)])
-    q.append([(770, 665), (960, 665), (960, 740), (770, 740)])
-    return q
-    q.append([(770, 375), (845, 375), (845, 405), (770, 450)])
-    q.append([(770, 300), (925, 300), (960, 345), (960, 375)][:0] or [(770, 300), (925, 300), (960, 375), (770, 375)])
-    q.append([(880, 375), (960, 375), (960, 470), (880, 500)])
-    q.append([(880, 500), (960, 470), (855, 665), (770, 665)])
-    q.append([(770, 665), (960, 665), (960, 740), (770, 740)])
+    # L: stem and foot
+    q.append([(150, 300), (240, 300), (240, 740), (150, 740)])
+    q.append([(240, 660), (430, 660), (410, 740), (240, 740)])
+    # B: stem, top, middle and bottom arms, the two bowls' right sides (corners cut)
+    q.append([(500, 300), (590, 300), (590, 740), (500, 740)])
+    q.append([(590, 300), (780, 300), (800, 375), (590, 375)])
+    q.append([(590, 485), (790, 485), (790, 555), (590, 555)])
+    q.append([(590, 665), (800, 665), (780, 740), (590, 740)])
+    q.append([(780, 300), (855, 355), (855, 450), (790, 485)])
+    q.append([(790, 555), (875, 610), (875, 700), (800, 740)])
     return q
 
 def chisel(d, quad, base, edge, light):
@@ -137,7 +127,7 @@ def tile(img, c1, c2, m=100, radius=185, shadow=True):
     img.paste(layer, (0, 0), mask)
 
 def letters(img, base, edge):
-    """The "VF2" letters on the image (a 1024 design space), each stroke chiselled, with a dark
+    """The "LB" letters on the image (a 1024 design space), each stroke chiselled, with a dark
     outline (the same shapes, grown) for contrast on the tile."""
     d = ImageDraw.Draw(img)
     for q in strokes():
@@ -165,19 +155,22 @@ def make(name):
     return img
 
 def final(name):
-    """The packages' icons from one variant: icon.png, VF2.icns (every size of the iconset) and VF2.ico."""
+    """The packages' icons from one variant: icon.png, LastBronx.icns (every size of the iconset) and LastBronx.ico."""
     import subprocess, tempfile
     img = make(name)
     os.makedirs(FINAL, exist_ok=True)
     img.save(os.path.join(FINAL, 'icon.png'))
     with tempfile.TemporaryDirectory() as t:
-        iconset = os.path.join(t, 'VF2.iconset')
+        iconset = os.path.join(t, 'LastBronx.iconset')
         os.makedirs(iconset)
         for px in (16, 32, 128, 256, 512):
             img.resize((px, px), Image.LANCZOS).save(os.path.join(iconset, f'icon_{px}x{px}.png'))
             img.resize((px * 2, px * 2), Image.LANCZOS).save(os.path.join(iconset, f'icon_{px}x{px}@2x.png'))
-        subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', os.path.join(FINAL, 'VF2.icns')], check=True)
-    img.save(os.path.join(FINAL, 'VF2.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+        if subprocess.run(['which', 'iconutil'], capture_output=True).returncode == 0:
+            subprocess.run(['iconutil', '-c', 'icns', iconset, '-o', os.path.join(FINAL, 'LastBronx.icns')], check=True)
+        else:   # (fuera de macOS: Pillow escribe el .icns)
+            img.save(os.path.join(FINAL, 'LastBronx.icns'))
+    img.save(os.path.join(FINAL, 'LastBronx.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
 def android(name):
     """The Android app's icons, from the same variant as the desktop's: the launcher's own (the tile

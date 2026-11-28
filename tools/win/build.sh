@@ -63,7 +63,7 @@ else
 	V4=0,0,0,0
 fi
 cat > $D/vf2.rc <<RC
-1 ICON "$PWD/assets/icon/VF2.ico"
+1 ICON "$PWD/assets/icon/LastBronx.ico"
 1 24 "$PWD/tools/win/VirtuaFighter2.manifest"
 1 VERSIONINFO
 FILEVERSION $V4
@@ -99,12 +99,12 @@ make -j$(sysctl -n hw.ncpu) CXX=$T-g++ OBJ=build/win/obj BIN=build/win/bin \
 	LDLIBS="$D/vf2_res.o -L$D/zlib/lib -lz -lws2_32 -lwinhttp -mwindows -static -Wl,--stack,16777216" \
 	SDL_CFLAGS="-I$D/sdl/include" SDL_LIBS="$D/sdl/lib/libSDL3.dll.a" \
 	FT_CFLAGS="-I$D/ft/include/freetype2" FT_LIBS="$D/ft/lib/libfreetype.a" \
-	build/win/bin/vf2
+	build/win/bin/lastbronx
 
 # the package
 P=$D/VirtuaFighter2
 rm -rf $P && mkdir -p $P/assets
-cp build/win/bin/vf2.exe $P/VirtuaFighter2.exe
+cp build/win/bin/lastbronx.exe $P/VirtuaFighter2.exe
 $T-strip $P/VirtuaFighter2.exe
 cp $D/sdl/bin/SDL3.dll $P/
 cp -R assets/ui assets/fonts assets/backgrounds $P/assets/

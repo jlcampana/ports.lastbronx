@@ -13,13 +13,13 @@ propio o portado de MAME. Fork de [vf2-recomp](https://github.com/mr-finster/vf2
 Fedora: `sudo dnf install gcc-c++ make SDL3-devel freetype-devel zlib-ng-compat-devel`.
 
 ```sh
-make -j$(nproc)          # build/bin/vf2 (el juego) y las herramientas
+make -j$(nproc)          # build/bin/lastbronx (el juego) y las herramientas
 ```
 
 ## Jugar
 
 ```sh
-build/bin/vf2 /ruta/a/lastbrnx.zip
+build/bin/lastbronx /ruta/a/lastbrnx.zip
 ```
 
 Los gráficos van por la API GPU de SDL3, que en Linux usa Vulkan. El 3D se dibuja en la GPU

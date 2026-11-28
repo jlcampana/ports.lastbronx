@@ -11,3 +11,7 @@ refs/
 log.txt
 start-log.txt
 *.logcat
+
+# vídeos del juego (la intro de Saturn la pone el jugador)
+assets/video/
+*.mkv

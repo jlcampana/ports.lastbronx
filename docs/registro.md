@@ -82,10 +82,39 @@
 - Resultado: la emulación sola a 113 fps (antes 61); en el juego, 4,2 ms por frame
   (antes 29,9).
 
+### Controles y nombre propio (2026-11-28)
+
+- Los botones y las combinaciones (G+P, P+K, G+K, las tres) ya se podían reasignar en
+  Controles > Jugador N (de vf2-recomp). Teclado del jugador 1: combinaciones en A, S, D, V.
+- Restos de VF2 quitados: el binario es `build/bin/lastbronx`; icono propio «LB»
+  (`tools/release/make_icon.py --final red`, dibujado desde cero, sin arte del juego), también
+  como icono de la ventana; los textos de la ROM en los 13 idiomas piden `lastbrnx.zip`.
+  Quedan nombres de VF2 en los paquetes de Mac/Windows/Deck (`VirtuaFighter2`, el bundle id)
+  y en las herramientas de desarrollo (`vf2run`, `vf2dis`...): se tocan al empaquetar.
+
 ### Siguiente
 
-1. Revisar la cobertura del attract; hacer otra jugando (Lua de MAME con entradas).
-2. Quitar del menú las opciones de VF2 (trucos, luchadores aleatorios, ajustes de VF2,
-   juego online de VF2) y los textos e iconos de VF2.
-4. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
-5. Probar en la Steam Deck (CPU más lenta); si no llega, recompilar el SHARC.
+1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
+2. Probar en la Steam Deck (CPU más lenta); si no llega, recompilar el SHARC. Después,
+   integrarlo en `~/Projects/steamdeck.ports` (paquete con nombre propio).
+3. Más cobertura jugando (todos los luchadores y escenarios).
+4. Navegar con el mando por el menú de servicio (falta la marca de modo test en RAM).
+5. Nombres de las tablas de monedas #2-26.
+
+### Ideas del usuario (2026-11-28)
+
+- **Pantalla ancha** en lugar de 4:3. `vf3-recomp` lo hace (`ref/vf3-recomp/docs/step4-game.md`,
+  «Widescreen»): los viewports que cubren toda la pantalla se ensanchan a la forma de la imagen
+  (Hor+) con los planos laterales del recorte; el HUD se queda en 4:3. En Model 2 los fondos son
+  polígonos 3D (no hay tilemap como en Model 3), así que ensanchar el viewport y el recorte del
+  geometrizador (SHARC) debería bastar; falta ver qué deja fuera el propio juego al decidir qué
+  objetos manda dibujar. vf2-recomp lo resolvió con fondos pintados (lo que apagamos con
+  `VF2_FEATURES`).
+- **Opciones propias en el menú del juego**, más allá de los ajustes del arcade.
+- **La intro anime de la versión de Saturn**: el usuario pasará su copia del juego. Hay que ver el
+  formato del vídeo en el disco (probablemente Sega FILM/Cinepak) y reproducirlo antes del
+  arranque o desde el menú; sin incluir nada del disco en el repo.
+- **Desbloquear al jefe final (Red Eye) como luchador**: en el arcade no se puede elegir. Buscar la
+  tabla de la selección de personaje y el número del jefe (como el «luchador secreto» de
+  vf2-recomp, que pone a Dural en el hueco de Akira), y comprobar que sus movimientos y su
+  escenario funcionan con un jugador humano.

@@ -33,28 +33,28 @@ fi
 GAME_LIBS=(SDL_CFLAGS="-I$PWD/$D/sdl/include"
 	SDL_LIBS="-L$PWD/$D/sdl/lib -lSDL3 -lpthread -ldl "'-Wl,-rpath,\$$ORIGIN/lib'
 	FT_CFLAGS="-I$PWD/$D/ft/include/freetype2" FT_LIBS="$PWD/$D/ft/lib/libfreetype.a")
-make -j$(nproc) OBJ=$D/obj BIN=$D/bin "${GAME_LIBS[@]}" $D/bin/vf2
+make -j$(nproc) OBJ=$D/obj BIN=$D/bin "${GAME_LIBS[@]}" $D/bin/lastbronx
 
 # the package
 P=$D/VirtuaFighter2
 rm -rf $P && mkdir -p $P/lib $P/roms $P/assets
-cp $D/bin/vf2 $P/vf2
-strip $P/vf2
+cp $D/bin/lastbronx $P/lastbronx
+strip $P/lastbronx
 cp -L $D/sdl/lib/libSDL3.so.0 $P/lib/
 cp -R assets/ui assets/fonts assets/backgrounds $P/assets/
 cp assets/icon/icon.png $P/icon.png
 cp tools/deck/README.txt tools/deck/VirtuaFighter2.sh $D/LICENSES.txt $P/
-chmod +x $P/vf2 $P/VirtuaFighter2.sh
+chmod +x $P/lastbronx $P/VirtuaFighter2.sh
 tar czf $D/VirtuaFighter2Recomp-deck.tar.gz -C $D VirtuaFighter2
 
 # DECK_FAST=1: a second package for comparing speed, the same game built -O3 for the Deck's CPU
 # (Zen 2: AVX2), with no fused multiply-adds so every result is the same as the normal build's
 if [ -n "$DECK_FAST" ]; then
 	CXXFLAGS="-std=c++20 -O3 -g -march=x86-64-v3 -mtune=znver2 -ffp-contract=off -Wall -Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-function" \
-	make -j$(nproc) OBJ=$D/obj-fast BIN=$D/bin-fast "${GAME_LIBS[@]}" $D/bin-fast/vf2
+	make -j$(nproc) OBJ=$D/obj-fast BIN=$D/bin-fast "${GAME_LIBS[@]}" $D/bin-fast/lastbronx
 	F=$D/VirtuaFighter2-fast
 	rm -rf $F && cp -R $P $F
-	cp $D/bin-fast/vf2 $F/vf2 && strip $F/vf2
+	cp $D/bin-fast/lastbronx $F/lastbronx && strip $F/lastbronx
 	tar czf $D/VirtuaFighter2Recomp-deck-fast.tar.gz -C $D VirtuaFighter2-fast
 	ls -la $D/VirtuaFighter2Recomp-deck-fast.tar.gz
 fi

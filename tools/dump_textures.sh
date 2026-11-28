@@ -3,7 +3,7 @@
 # (the stages and fighters it shows), saving each texture the first time it's drawn.
 #   tools/dump_textures.sh path/to/vf2.zip [outdir] [frames]
 # outdir defaults to build/textures, frames to 12000 (attract mode's 3 1/2 minutes, about two to run).
-# For everything, play instead: VF2_DUMP_TEXTURES=outdir build/bin/vf2 path/to/vf2.zip
+# For everything, play instead: VF2_DUMP_TEXTURES=outdir build/bin/lastbronx path/to/vf2.zip
 # (src/machine/texdump.h says what's in the folder).
 set -e
 cd "$(dirname "$0")/.."

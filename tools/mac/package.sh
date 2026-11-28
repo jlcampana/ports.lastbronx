@@ -9,10 +9,10 @@ cd "$(dirname "$0")/../.."
 tools/mac/build_release.sh
 APP="build/release/Virtua Fighter 2 Recomp.app"
 rm -rf build/release && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/assets"
-cp build/rel/vf2 "$APP/Contents/MacOS/Virtua Fighter 2 Recomp"
+cp build/rel/lastbronx "$APP/Contents/MacOS/Virtua Fighter 2 Recomp"
 strip -S -x "$APP/Contents/MacOS/Virtua Fighter 2 Recomp"   # (no debug info: it names the build machine's folders)
 cp -R assets/ui assets/fonts assets/backgrounds "$APP/Contents/Resources/assets/"
-cp assets/icon/VF2.icns "$APP/Contents/Resources/VF2.icns"
+cp assets/icon/LastBronx.icns "$APP/Contents/Resources/LastBronx.icns"
 VERSION=${VF2_VERSION:-$(git describe --tags --always 2>/dev/null || echo dev)}   # (VF2_VERSION=v0.1.0 for a release)
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -25,7 +25,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>CFBundleIdentifier</key><string>recomp.vf2.unofficial</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>NSLocalNetworkUsageDescription</key><string>Online play: to host a match or join one on your network.</string>
-	<key>CFBundleIconFile</key><string>VF2</string>
+	<key>CFBundleIconFile</key><string>LastBronx</string>
 	<key>CFBundleShortVersionString</key><string>$VERSION</string>
 	<key>CFBundleVersion</key><string>$VERSION</string>
 	<key>LSMinimumSystemVersion</key><string>11.0</string>

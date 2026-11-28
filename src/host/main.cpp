@@ -3,7 +3,7 @@
 // the clock), the in-game menu (as vf1-recomp's), and the board's NVRAM (backup RAM and EEPROM)
 // and the menu's settings kept in a data folder.
 //
-//   vf2 [vf2.zip] [--arcade] [--fullscreen | --window] [--no-sound] [--music N] [--effects N]
+//   lastbronx [lastbrnx.zip] [--arcade] [--fullscreen | --window] [--no-sound] [--music N] [--effects N]
 //       [--volume N] [--scale N] [--aspect fit|4:3|16:10|16:9|21:9] [--show-boot] [--no-scene-sync]
 //       [--interp] [--roms <folder>]
 //       [--host [--port N] | --join ADDRESS[:PORT]]   (online by address: a LAN or a VPN, as Online > Play by address)
@@ -1787,6 +1787,9 @@ int main(int argc, char **argv)
 	auto is_fullscreen = [&] { return fs_win_on || (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) != 0; };
 	SDL_DestroyProperties(wp);
 	if (!win) return fail(tr::line(tr::FAIL_WINDOW, { { "why", SDL_GetError() } }));
+	// (Last Bronx: el icono de la ventana, assets/icon/icon.png, o icon.png junto al paquete de la Deck)
+	for (const std::string &f : { find_assets(data) + "/icon/icon.png", find_assets(data) + "/../icon.png" })
+		if (SDL_Surface *ic = SDL_LoadSurface(f.c_str())) { SDL_SetWindowIcon(win, ic); SDL_DestroySurface(ic); break; }
 	SDL_HideCursor();
 	int focus_checks = 600;   // about 5 s: going fullscreen on a Mac moves to a new Space, which takes a while
 	SDL_Renderer *ren = nullptr;
@@ -5282,7 +5285,7 @@ int main(int argc, char **argv)
 					const std::string shots = data + "/Screenshots";
 					std::filesystem::create_directories(shots, ec);
 					char name[64];
-					do snprintf(name, sizeof name, "/vf2_%04d.png", ++shot);
+					do snprintf(name, sizeof name, "/lastbronx_%04d.png", ++shot);
 					while (std::filesystem::exists(shots + name, ec) && shot < 9999);
 					std::vector<uint32_t> px;
 					int w = 0, h = 0;

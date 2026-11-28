@@ -6,6 +6,8 @@
 #include "../../third_party/pl_mpeg/pl_mpeg.h"
 #include "intro.h"
 #include <cstdio>
+#include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace intro {
@@ -15,6 +17,53 @@ std::string find(const std::string &assets, const std::string &data)
 	for (const std::string &f : { data + "/intro.mpg", assets + "/video/intro.mpg" })
 		if (FILE *h = fopen(f.c_str(), "rb")) { fclose(h); return f; }
 	return "";
+}
+
+// La fuente del HUD (STAGE 1, FREE PLAY, PRESS START BUTTON): letras de 8x16, dos tiles de 8x8 del
+// generador de tiles, el de arriba y el de abajo, compartidos entre letras. Los tiles 0x500-0x65b vienen
+// de la ROM de datos (0x02a06150 en el mapa de la placa, 32 bytes cada uno, 4 bits por píxel); los
+// códigos de cada letra son la tabla que el juego monta en 0x56c1a0 (A-Z, la rutina 0x2bdf8). Los
+// colores, los del juego en un combate: del naranja (1) al amarillo (8) y el borde (9).
+namespace {
+constexpr uint32_t FONT_AT = 0x02a06150, FONT_FIRST = 0x500;
+constexpr uint16_t FONT[26][2] = {
+	{ 0x5d5, 0x630 }, { 0x623, 0x631 }, { 0x543, 0x632 }, { 0x544, 0x633 }, { 0x624, 0x634 }, { 0x625, 0x635 },
+	{ 0x626, 0x636 }, { 0x627, 0x637 }, { 0x628, 0x638 }, { 0x629, 0x639 }, { 0x62a, 0x63a }, { 0x565, 0x63b },
+	{ 0x62b, 0x63c }, { 0x62c, 0x592 }, { 0x5d5, 0x5b5 }, { 0x544, 0x56a }, { 0x512, 0x63d }, { 0x544, 0x553 },
+	{ 0x5a5, 0x5b4 }, { 0x572, 0x57f }, { 0x588, 0x5b5 }, { 0x588, 0x5b6 }, { 0x62d, 0x63e }, { 0x62e, 0x63f },
+	{ 0x588, 0x640 }, { 0x62f, 0x641 } };
+constexpr uint32_t FONT_RGB[16] = { 0, 0xa93d00, 0xa94500, 0xa95500, 0xa95c00, 0xa96a00, 0xa97200, 0xa98200, 0xa99100, 0x000025,
+	0, 0, 0, 0, 0, 0 };
+}
+
+caption game_text(const std::string &text, const std::function<uint32_t(uint32_t)> &rom32)
+{
+	caption c;
+	c.w = int(text.size()) * 8;
+	c.h = 16;
+	c.rgba.assign(size_t(c.w) * c.h, 0);
+	bool any = false;
+	for (size_t i = 0; i < text.size(); i++) {
+		const char ch = text[i];
+		if (ch < 'A' || ch > 'Z') continue;
+		for (int half = 0; half < 2; half++) {
+			const uint32_t code = FONT[ch - 'A'][half];
+			for (int y = 0; y < 8; y++) {
+				// (una fila: 8 píxeles de 4 bits en dos palabras de 16, la alta primero, como la RAM de caracteres)
+				const uint32_t a = FONT_AT + (code - FONT_FIRST) * 32 + y * 4;
+				const uint32_t w = rom32(a);
+				const uint32_t row = (w & 0xffff) << 16 | w >> 16;
+				for (int x = 0; x < 8; x++) {
+					const uint32_t v = (row >> (28 - 4 * x)) & 15;
+					if (!v || v > 9) continue;
+					c.rgba[size_t(half * 8 + y) * c.w + i * 8 + x] = 0xff000000u | FONT_RGB[v];
+					any = true;
+				}
+			}
+		}
+	}
+	if (!any) c = {};
+	return c;
 }
 
 namespace {
@@ -36,7 +85,7 @@ void on_audio(plm_t *, plm_samples_t *s, void *user)
 }
 }
 
-bool play(SDL_Window *win, SDL_Renderer *ren, const std::string &path, float gain)
+bool play(SDL_Window *win, SDL_Renderer *ren, const std::string &path, float gain, const caption &label)
 {
 	plm_t *plm = plm_create_with_filename(path.c_str());
 	if (!plm || !plm_probe(plm, 5000 * 1024) || !plm_get_num_video_streams(plm)) {
@@ -75,6 +124,15 @@ bool play(SDL_Window *win, SDL_Renderer *ren, const std::string &path, float gai
 	SDL_SetRenderLogicalPresentation(ren, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
 	const double shape = double(w) / h * plm_get_pixel_aspect_ratio(plm);
 
+	SDL_Texture *cap = nullptr;
+	if (!label.rgba.empty()) {
+		cap = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, label.w, label.h);
+		if (cap) {
+			SDL_UpdateTexture(cap, nullptr, label.rgba.data(), label.w * 4);
+			SDL_SetTextureScaleMode(cap, SDL_SCALEMODE_NEAREST);
+			SDL_SetTextureBlendMode(cap, SDL_BLENDMODE_BLEND);
+		}
+	}
 	std::vector<SDL_Event> others;   // (los del juego: a la cola otra vez al terminar)
 	bool skip = false;
 	Uint64 last = SDL_GetTicksNS(), decode_ns = 0, passes = 0;
@@ -114,6 +172,15 @@ bool play(SDL_Window *win, SDL_Renderer *ren, const std::string &path, float gai
 		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
 		SDL_RenderClear(ren);
 		if (c.drawn) SDL_RenderTexture(ren, c.tex, nullptr, &r);
+		// START TO SKIP: abajo en el centro, al tamaño de la letra del arcade en esa imagen (16 de sus 384
+		// líneas, en múltiplos enteros), parpadeando como su PRESS START (0,8 s encendido, 0,4 apagado)
+		if (cap && fmod((now - start) / 1e9, 1.2) < 0.8) {
+			const float k = std::max(1.0f, std::floor(r.h / 384.0f));
+			SDL_FRect t{ 0, 0, label.w * k, label.h * k };
+			t.x = std::floor(r.x + (r.w - t.w) / 2);
+			t.y = std::floor(r.y + r.h - t.h - r.h * 0.04f);
+			SDL_RenderTexture(ren, cap, nullptr, &t);
+		}
 		// (pruebas: LB_INTRO_SHOT=fichero.bmp guarda la imagen a los 15 s del vídeo)
 		if (shot && plm_get_time(plm) >= 15.0) {
 			if (SDL_Surface *sf = SDL_RenderReadPixels(ren, nullptr)) { SDL_SaveBMP(sf, shot); SDL_DestroySurface(sf); }
@@ -128,6 +195,7 @@ bool play(SDL_Window *win, SDL_Renderer *ren, const std::string &path, float gai
 	SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
 	if (c.audio) SDL_DestroyAudioStream(c.audio);
 	SDL_DestroyTexture(c.tex);
+	if (cap) SDL_DestroyTexture(cap);
 	plm_destroy(plm);
 	for (SDL_Event &e : others) SDL_PushEvent(&e);
 	(void)win;

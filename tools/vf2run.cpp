@@ -47,6 +47,7 @@
 //                        name entry, --ko 1@1600 loses it to the continue and game over
 //     --secret N         the player select's Akira is fighter N (model2a::set_secret_character)
 //     --debug-mode       the arcade's debug mode on (Arcade settings > Debug mode: model2a::set_debug_mode)
+//     --red-eye N        Last Bronx: Red Eye (1 desbloqueado con el código, 3 jugador 1 siempre, 5 jugador 2)
 //     --poke A=V@a[-b]   write byte V at address A (hex) at the end of every frame from a (to b)
 //     --sound            run the sound board (68000 and SCSP); without it the 68000 is held, as
 //                        in tools/mame_snap.sh's reference runs
@@ -139,7 +140,7 @@ int main(int argc, char **argv)
 	std::vector<knockout> knockouts;
 	struct poke { u32 addr; u8 value; uint64_t from, to; };
 	std::vector<poke> pokes;
-	int secret = -1;
+	int secret = -1, red_eye = 0;   // (--red-eye N: model2a::set_red_eye)
 	bool debug_mode = false;
 	for (int i = 3; i < argc; i++) {
 		std::string a = argv[i];
@@ -206,6 +207,7 @@ int main(int argc, char **argv)
 		else if (a == "--interp") cpu_mode = CPU_INTERP;
 		else if (a == "--no-3d") no_3d = true;
 		else if (a == "--lb") lb_sets = next();
+		else if (a == "--red-eye") red_eye = atoi(next());
 		else if (a == "--cpp") cpu_mode = CPU_CPP;
 		else if (a == "--cov") cov_path = next();
 		else if (a == "--byte-link") byte_link = true;
@@ -336,6 +338,7 @@ int main(int argc, char **argv)
 	m.set_render_scale(scale);
 	m.set_aspect(aspect);
 	if (culling >= 0 && !m.set_scenery_culling(culling)) fprintf(stderr, "--culling: not the program known\n");
+	if (red_eye) m.set_red_eye(red_eye);
 	if (secret >= 0 && !m.set_secret_character(secret)) fprintf(stderr, "--secret: not the program known\n");
 	m.set_debug_mode(debug_mode);
 	m.set_backdrop_filter(backdrop_filter);
@@ -495,6 +498,7 @@ int main(int argc, char **argv)
 			};
 			save("workram", m.workram().data(), m.workram().size());
 			save("tileram", m.tiles().tile_ram.data(), m.tiles().tile_ram.size() * 2);
+			save("charram", m.tiles().char_ram.data(), m.tiles().char_ram.size() * 2);
 			std::vector<u8> pal(0x4000);
 			for (u32 i = 0; i < 0x4000; i += 4) { u32 v = m.peek32(0x01800000 + i); memcpy(&pal[i], &v, 4); }
 			save("palram", pal.data(), pal.size());

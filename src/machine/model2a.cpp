@@ -1281,6 +1281,11 @@ void model2a::run_frame()
 		write_dword(0x508000, read_dword(0x508000) | 0x4000);
 		m_sw = u8(m_sw & ~1);
 	}
+	if (m_red_eye && !VF2_FEATURES) {   // (Last Bronx: Extras > Red Eye, set_red_eye)
+		write_dword(0x56bd90, 1);
+		if (m_red_eye & 2) write_dword(0x56b9c0 + 0x54, 1);
+		if (m_red_eye & 4) write_dword(0x56b9c0 + 0x60 + 0x54, 1);
+	}
 	while (m_frame_number == f) timeslice();
 	m_in1 = in_were[0]; m_in2 = in_were[1]; m_sw = sw_was;
 	take_audio();

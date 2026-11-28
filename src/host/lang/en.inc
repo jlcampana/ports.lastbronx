@@ -782,9 +782,16 @@ T(LB_VOLUME_HELP, "The arcade's MASTER VOLUME, 0-7 (the game's own; Sound has th
 
 // ---- Last Bronx: Extras (the port's own additions) ----
 T(P_EXTRAS, "Extras")
-T(M_EXTRAS_HELP, "Additions of this port: the Saturn version's anime intro.")
+T(M_EXTRAS_HELP, "Additions of this port: the Saturn version's anime intro, Red Eye playable.")
 T(X_INTRO, "Saturn intro at start")
 T(X_INTRO_HELP, "Plays the Saturn version's anime intro before the game starts (any key or button skips it). It's your own video: put it as intro.mpg in assets/video or the data folder (tools/intro.sh converts it).")
 T(X_INTRO_PLAY, "Watch the Saturn intro")
 T(X_INTRO_PLAY_HELP, "Plays the Saturn version's anime intro now (any key or button skips it). The game waits.")
 T(X_INTRO_MISSING, "There's no intro.mpg: put your video in assets/video or the data folder (tools/intro.sh converts it).")
+T(X_RED_EYE, "Red Eye (final boss)")
+T(X_RED_EYE_HELP, "Play as the final boss. With the code: as an arcade where the game was beaten with all 8 fighters; at the player select, Right, Right, Left, Left, Up, Down, Up, Down, Up, Down (he laughs), then whoever you pick is Red Eye. Player 1 / 2 / Both: that player is always Red Eye, whoever is picked. The arcade's records aren't changed.")
+T(X_RED_EYE_OFF, "Off (as the arcade)")
+T(X_RED_EYE_CODE, "With the code")
+T(X_RED_EYE_P1, "Player 1, always")
+T(X_RED_EYE_P2, "Player 2, always")
+T(X_RED_EYE_BOTH, "Both, always")

@@ -311,6 +311,12 @@ public:
 		volume, chute_type, credits, coin_table, N };
 	struct lb_setting_info { u8 at; int lo, hi; };
 	static const lb_setting_info LB_SETTINGS[int(lb_setting::N)];
+	// Last Bronx: Extras > Red Eye, el jefe final (docs/registro.md). 0: como el arcade. bit 0: desbloqueado, como en
+	// una recreativa donde se ha acabado el juego con los 8 (la marca de trabajo 0x56bd90, que el juego calcula de los
+	// contadores de la RAM con batería, que no se tocan): en la selección, →→←←↑↓↑↓↑↓ y luego el luchador que se elija
+	// es Red Eye. bits 1 y 2: el jugador 1 / 2 lo elige siempre (su marca del código, +0x54, puesta). Cada frame.
+	void set_red_eye(int mode) { m_red_eye = mode; }
+	int red_eye() const { return m_red_eye; }
 	int lb_get(lb_setting s) const;
 	bool lb_set(lb_setting s, int v);
 	int assignment(game_assignment a) const;
@@ -536,6 +542,7 @@ private:
 	std::unique_ptr<sharc_glue> m_tgp;
 
 	// memory
+	int m_red_eye = 0;   // (set_red_eye)
 	std::vector<u8> m_ram200, m_workram, m_bufferram, m_backup, m_cpuctl;
 	float m_ring_own = 0; bool m_ring_own_kept = false;   // (fight_cheats: the ring's width the game set, for Normal again; offline only, not in a state)
 	std::vector<u16> m_palram, m_colorxlat, m_fbvram_a, m_fbvram_b;

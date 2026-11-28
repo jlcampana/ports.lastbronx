@@ -105,6 +105,33 @@
   el i5-6500; `LB_INTRO_SHOT=f.bmp` guarda la imagen a los 15 s.
 - Ojo al probar con `timeout`: el SIGTERM llega a SDL como salir y la intro se corta.
 
+### START TO SKIP con la fuente del juego (2026-11-28)
+
+- Los textos del HUD (STAGE 1, FREE PLAY, PRESS START BUTTON) son de la capa de tiles, no 3D: letras
+  de 8x16, dos tiles de 8x8 compartidos entre letras. La rutina 0x2bdf8 escribe una letra con la tabla
+  de la RAM 0x56c1a0 (A-Z, 0-9: tile de arriba y de abajo); 0x2beb0 escribe una cadena ASCII.
+- Los tiles 0x500-0x65b (la fuente del HUD y más) son una copia de la ROM de datos desde 0xa06150
+  (0x02a06150 en el mapa). `intro::game_text` monta el rótulo leyendo la ROM del jugador con la tabla
+  (índices) en el código; los colores, medidos en un combate (naranja a amarillo y borde azul oscuro).
+- En la intro: «START TO SKIP» abajo, a escala entera de la letra del arcade, parpadeando.
+
+### Red Eye jugable (2026-11-28)
+
+- Código del arcade (revistas): acabar el juego con los 8 en la misma placa y, en la selección,
+  →→←←↑↓↑↓↑↓; se ríe y el luchador elegido pasa a ser Red Eye. En la ROM, la cadena «RRLLUDUDUD» en
+  0x502b70 (.data); 0x24830 avanza el código con cada movimiento del cursor (0x248e0 L, 0x24910 R,
+  0x24940 U, 0x24990 D) solo si 0x56bd90 != 0, y al completarlo pone +0x54 de la ficha del jugador
+  (0x56b9c0 + jugador·0x60) y suena la risa. 0x252b8 lo lee al elegir.
+- 0x56bd90 lo calcula 0x278f0: 1 si los 8 contadores de partidas acabadas por luchador de la RAM con
+  batería (0x1d00394 + i·4; el 9.º, 0x1d003b4, es Red Eye) son distintos de 0. 0x56bd94, otro secreto
+  sin mirar: además Red Eye acabado y más de 99 días de funcionamiento (0x1d00390 cuenta días).
+- `model2a::set_red_eye` escribe cada frame 0x56bd90 = 1 y, en modo «siempre», el +0x54 del jugador; la
+  RAM con batería no se toca (quitar la opción deja el arcade como estaba). Extras > Red Eye: No / Con el
+  código / Jugador 1 / Jugador 2 / Los dos (`red_eye` en settings.ini). `vf2run --red-eye N`.
+- Comprobado con capturas: sin desbloquear el código no hace nada; con el modo 1 y el código, o con el
+  modo «siempre», el jugador 1 es Red Eye; 30 000 frames de partida al azar con él sin problemas.
+- Ojo: `vf2run --ko` usa direcciones de VF2 (0x50002b, 0x510980): en Last Bronx no vale.
+
 ### Siguiente
 
 1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
@@ -131,7 +158,7 @@
   reescalado) y AAC estéreo 44,1 kHz. Para reproducirlo: FFmpeg (libavformat/libavcodec,
   LGPL, enlazado dinámico; en la Deck, dentro del Steam Runtime) o libvpx + un decodificador
   AAC. Alternativa sin dependencias: recodificarlo a un formato sencillo al instalar.
-- **Desbloquear al jefe final (Red Eye) como luchador**: en el arcade no se puede elegir. Buscar la
+- **Desbloquear al jefe final (Red Eye) como luchador** (hecho, ver arriba): en el arcade no se puede elegir. Buscar la
   tabla de la selección de personaje y el número del jefe (como el «luchador secreto» de
   vf2-recomp, que pone a Dural en el hueco de Akira), y comprobar que sus movimientos y su
   escenario funcionan con un jugador humano.

@@ -892,7 +892,7 @@ uint64_t fnv(const void *p, size_t n, uint64_t h = 1469598103934665603ull)
 // scale 0: none chosen yet (the one that fits the window).
 struct settings
 {
-	int scale = 0, aspect = 1, volume = 100, music = 50, effects = 100, aa = 1, filter = 0, ring = 0;
+	int scale = 0, aspect = 0, volume = 100, music = 50, effects = 100, aa = 1, filter = 0, ring = 0;
 	int crt_colours = 0, brightness = 100, gamma = 100;   // the picture's colours: an arcade monitor's (crt::PRESETS), the player's brightness and gamma (%)
 	int pipelined_at = 0;
 	// Display's own two rows for the gpu renderer: vsync, and how many frames it may keep in flight
@@ -1455,7 +1455,7 @@ int main(int argc, char **argv)
 	// 17.4 ms a frame, pipelined (a player's log: 3x holds 60 pictures a second too, but not as a
 	// stage begins). The menu goes higher (the governor lowers it again if need be). settings.ini,
 	// then the command line, win.
-	if (getenv("SteamDeck")) { cfg.fullscreen = true; cfg.aspect = 1; cfg.scale = 2; }
+	if (getenv("SteamDeck")) { cfg.fullscreen = true; cfg.aspect = 2; cfg.scale = 2; }
 	cfg.load(settings_path);
 	// (the menus' language: Game > Language, Auto the system's; only what the menus and the game's own dialogs show
 	// (choosing the ROM, a failed start), never the game, a match or a save)

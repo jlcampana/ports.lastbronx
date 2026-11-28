@@ -41,7 +41,8 @@ y se compara al arrancar con el de la CPU, píxel a píxel.
 | Modo demo, partidas, 3D, 2D | Funcionan |
 | Comparación con MAME frame a frame | Pendiente |
 | Menú, mandos | Los de vf2-recomp; ajustes del arcade, botones y combinaciones reasignables |
-| Extras | Intro de Saturn (el vídeo del jugador) |
+| Pantalla ancha | 16:9, 21:9 o la forma de la ventana: el 3D se ensancha, el HUD queda en 4:3 |
+| Extras | Intro de Saturn (el vídeo del jugador), Red Eye jugable, armas de broma |
 | Steam Deck | Pendiente |
 
 Documentación técnica en `docs/` (empieza por `docs/plan.md` y `docs/registro.md`).

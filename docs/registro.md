@@ -155,6 +155,20 @@ y el análisis de Game Watch (2006-07-27). Del arcade:
 - De Saturn, PC y PS2 (no del arcade): EXTRA SETTING de PS2 (cabeza grande, arma grande, invencible,
   doble vida, «home run», gris), músicas arregladas, retratos; no están en esta ROM.
 
+### Pantalla ancha (2026-11-28)
+
+- vf2-recomp ya ensanchaba el 3D (Hor+): `model2_video` abre a los lados las ventanas que cubren toda la
+  pantalla (`set_ext`, el viewport y sus planos de recorte), el HUD de tiles queda en 4:3 en el centro.
+  Pero solo las de 0 a 495: los combates de Last Bronx usan x de 8 a 506 (y de 90 a 474), así que no se
+  ensanchaban. Ahora vale toda ventana de 490 columnas o más. `LB_VP_LOG=1` lista los viewports.
+- Comprobado con vf2run en 16:9 y 21:9 (demo, partidas al azar en Cross Street y Tears Bridge) y en el
+  juego con el 3D en la GPU: los escenarios siguen hasta los bordes, sin huecos a la vista. El logo de
+  SEGA, el título y la selección (ventanas más pequeñas o solo 2D) se quedan en 4:3 con bandas.
+- La forma de imagen vuelve a «Ajustar» por defecto (la de la ventana o la pantalla), y 16:10 en la Deck,
+  como en vf2-recomp. Pantalla > Forma de la imagen la cambia (4:3 para el original).
+- Por mirar: si en algún escenario o cámara (repeticiones, finales) el juego deja de mandar objetos que
+  caen fuera del 4:3.
+
 ### Siguiente
 
 1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
@@ -166,7 +180,7 @@ y el análisis de Game Watch (2006-07-27). Del arcade:
 
 ### Ideas del usuario (2026-11-28)
 
-- **Pantalla ancha** en lugar de 4:3. `vf3-recomp` lo hace (`ref/vf3-recomp/docs/step4-game.md`,
+- **Pantalla ancha** en lugar de 4:3 (hecho, ver arriba). `vf3-recomp` lo hace (`ref/vf3-recomp/docs/step4-game.md`,
   «Widescreen»): los viewports que cubren toda la pantalla se ensanchan a la forma de la imagen
   (Hor+) con los planos laterales del recorte; el HUD se queda en 4:3. En Model 2 los fondos son
   polígonos 3D (no hay tilemap como en Model 3), así que ensanchar el viewport y el recorte del

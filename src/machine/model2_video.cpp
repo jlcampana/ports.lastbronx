@@ -1,3 +1,5 @@
+#include <set>
+#include <array>
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
 // Sega Model 2 geometrizer (the Model 2/2A HLE of it), 3D rasterizer and polygon renderer.
@@ -1511,8 +1513,14 @@ void model2_video::model2_3d_push(raster_state *raster, u32 input)
 				if (raster->viewport[3] & 0x800)
 					raster->viewport[3] = -(0x800 - (raster->viewport[3] & 0x7ff));
 
+				if (getenv("LB_VP_LOG")) {   // (pruebas: los viewports distintos que pide el juego)
+					static std::set<std::array<int16_t, 4>> seen;
+					if (seen.insert({ raster->viewport[0], raster->viewport[1], raster->viewport[2], raster->viewport[3] }).second)
+						fprintf(stderr, "viewport %d %d %d %d\n", raster->viewport[0], raster->viewport[1], raster->viewport[2], raster->viewport[3]);
+				}
 				// widescreen: a window as wide as the screen opens out to the sides
-				raster->widened = m_ext && raster->viewport[0] <= 0 && raster->viewport[2] >= 495;
+				// (Last Bronx: la de los combates va de 8 a 506, no de 0 a 495: vale toda la que tenga el ancho)
+				raster->widened = m_ext && raster->viewport[2] - raster->viewport[0] >= 490;
 				if (raster->widened) {
 					raster->viewport[0] -= m_ext;
 					raster->viewport[2] += m_ext;

@@ -317,6 +317,10 @@ public:
 	// es Red Eye. bits 1 y 2: el jugador 1 / 2 lo elige siempre (su marca del código, +0x54, puesta). Cada frame.
 	void set_red_eye(int mode) { m_red_eye = mode; }
 	int red_eye() const { return m_red_eye; }
+	// Last Bronx: Extras > Armas de broma. El truco del arcade (Start 13 veces en la selección y elegir: el
+	// contador +0x4c de la ficha del jugador, que 0x25188 compara con 13) hecho para los jugadores de la
+	// máscara (bit 0 el 1, bit 1 el 2), cada frame.
+	void set_joke_weapons(int mask) { m_joke = mask; }
 	int lb_get(lb_setting s) const;
 	bool lb_set(lb_setting s, int v);
 	int assignment(game_assignment a) const;
@@ -542,7 +546,7 @@ private:
 	std::unique_ptr<sharc_glue> m_tgp;
 
 	// memory
-	int m_red_eye = 0;   // (set_red_eye)
+	int m_red_eye = 0, m_joke = 0;   // (set_red_eye, set_joke_weapons)
 	std::vector<u8> m_ram200, m_workram, m_bufferram, m_backup, m_cpuctl;
 	float m_ring_own = 0; bool m_ring_own_kept = false;   // (fight_cheats: the ring's width the game set, for Normal again; offline only, not in a state)
 	std::vector<u16> m_palram, m_colorxlat, m_fbvram_a, m_fbvram_b;

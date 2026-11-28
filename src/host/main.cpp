@@ -899,6 +899,7 @@ struct settings
 	// (see apply_display_settings, where the second one is explained)
 	int vsync = 1;
 	bool saturn_intro = true;   // (Last Bronx) Extras > la intro de Saturn al arrancar, si está el vídeo
+	int joke_weapons = 0;   // (Last Bronx) Extras > Armas de broma: máscara de jugadores (model2a::set_joke_weapons)
 	int red_eye = 0;   // (Last Bronx) Extras > Red Eye: 0 no, 1 con el código, 2 jugador 1, 3 jugador 2, 4 los dos (RED_EYE_MODES)
 	bool hud = true;     // Display > HUD: the 2D over a fight (energy bars, timer, names...) drawn; off: the 3D and the backdrop only
 	int frame_limit = -1;   // Display > Frame limit: the pictures a second at most, 30 60 120 144; 0 none, -1 the screen's refresh (as before with vsync)
@@ -1097,6 +1098,7 @@ struct settings
 		flag("hud", hud);
 		flag("saturn_intro", saturn_intro);
 		num("red_eye", red_eye, 0, 4);
+		num("joke_weapons", joke_weapons, 0, 3);
 		num("frame_limit", frame_limit, -1, 1000);
 		if (frame_limit != -1 && frame_limit != 0 && frame_limit != 30 && frame_limit != 60 && frame_limit != 120 && frame_limit != 144) frame_limit = -1;
 		num("window_scale", window_scale, 0, 16);
@@ -1141,7 +1143,7 @@ struct settings
 		fprintf(f, "language = %s\n", language.c_str());
 		fprintf(f, "window_scale = %d\n", window_scale);
 		fprintf(f, "hud = %d\nframe_limit = %d\n", int(hud), frame_limit);
-		fprintf(f, "saturn_intro = %d\nred_eye = %d\n", int(saturn_intro), red_eye);
+		fprintf(f, "saturn_intro = %d\nred_eye = %d\njoke_weapons = %d\n", int(saturn_intro), red_eye, joke_weapons);
 		if (fs_window) fprintf(f, "fullscreen_window = 1\n");
 		if (fs_exclusive) fprintf(f, "fullscreen_exclusive = 1\n");
 		if (window_w > 0) fprintf(f, "window_w = %d\nwindow_h = %d\nwindow_x = %d\nwindow_y = %d\nwindow_maximised = %d\n", window_w, window_h, window_x, window_y, int(window_max));
@@ -4546,6 +4548,10 @@ int main(int argc, char **argv)
 			[&] { const tr::text n[5] = { tr::X_RED_EYE_OFF, tr::X_RED_EYE_CODE, tr::X_RED_EYE_P1, tr::X_RED_EYE_P2, tr::X_RED_EYE_BOTH };
 				  return std::string(n[cfg.red_eye]); },
 			[&](int d) { cfg.red_eye = ((cfg.red_eye + d) % 5 + 5) % 5; cfg_dirty = true; m.set_red_eye(RED_EYE_MODES[cfg.red_eye]); } });
+		p.items.push_back({ tr::X_JOKE, tr::X_JOKE_HELP,
+			[&] { const tr::text n[4] = { tr::X_RED_EYE_OFF, tr::X_JOKE_P1, tr::X_JOKE_P2, tr::X_JOKE_BOTH };
+				  return std::string(n[cfg.joke_weapons]); },
+			[&](int d) { cfg.joke_weapons = ((cfg.joke_weapons + d) % 4 + 4) % 4; cfg_dirty = true; m.set_joke_weapons(cfg.joke_weapons); } });
 		return p;
 	};
 	auto main_page = [&] {
@@ -5117,6 +5123,7 @@ int main(int argc, char **argv)
 	};
 	if (cfg.saturn_intro && !hidden) play_intro();
 	m.set_red_eye(RED_EYE_MODES[cfg.red_eye]);
+	m.set_joke_weapons(cfg.joke_weapons);
 	while (running) {
 		const int64_t pass = passes++;
 		if (intro_now) { intro_now = false; play_intro(); }

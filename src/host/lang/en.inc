@@ -782,7 +782,7 @@ T(LB_VOLUME_HELP, "The arcade's MASTER VOLUME, 0-7 (the game's own; Sound has th
 
 // ---- Last Bronx: Extras (the port's own additions) ----
 T(P_EXTRAS, "Extras")
-T(M_EXTRAS_HELP, "Additions of this port: the Saturn version's anime intro, Red Eye playable.")
+T(M_EXTRAS_HELP, "This port's additions and the arcade's tricks: the Saturn anime intro, Red Eye playable and the joke weapons.")
 T(X_INTRO, "Saturn intro at start")
 T(X_INTRO_HELP, "Plays the Saturn version's anime intro before the game starts (any key or button skips it). It's your own video: put it as intro.mpg in assets/video or the data folder (tools/intro.sh converts it).")
 T(X_INTRO_PLAY, "Watch the Saturn intro")
@@ -795,3 +795,8 @@ T(X_RED_EYE_CODE, "With the code")
 T(X_RED_EYE_P1, "Player 1, always")
 T(X_RED_EYE_P2, "Player 2, always")
 T(X_RED_EYE_BOTH, "Both, always")
+T(X_JOKE, "Joke weapons")
+T(X_JOKE_HELP, "The arcade's trick (press Start 13 times at the player select, then pick): a joke weapon instead of the real one, a toy bullet train, ears of corn, a frozen tuna... Only the look changes. Off: the trick still works by hand.")
+T(X_JOKE_P1, "Player 1")
+T(X_JOKE_P2, "Player 2")
+T(X_JOKE_BOTH, "Both")

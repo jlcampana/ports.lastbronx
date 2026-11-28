@@ -132,6 +132,29 @@
   modo «siempre», el jugador 1 es Red Eye; 30 000 frames de partida al azar con él sin problemas.
 - Ojo: `vf2run --ko` usa direcciones de VF2 (0x50002b, 0x510980): en Last Bronx no vale.
 
+### Trucos de las revistas (2026-11-28)
+
+Fuentes: GameSpot y GameFAQs (arcade, Saturn y PC; GameFAQs no deja leerla a herramientas),
+gaminghell.co.uk (Saturn), la página oficial de SEGA AGES 2500 Vol.24 (ages.sega.jp/vol24/secret.html)
+y el análisis de Game Watch (2006-07-27). Del arcade:
+
+- **Red Eye**: hecho (arriba).
+- **Armas de broma** («アーケード版にもある裏技», según SEGA): Start 13 veces en la selección y elegir. En
+  la ROM: Start suma 1 al +0x4c de la ficha del jugador (0x25280); 0x25188 lo compara con 13 y al
+  elegir se pone +0x50 (el arma). `model2a::set_joke_weapons` escribe 13 cada frame; Extras > Armas de
+  broma (No / Jugador 1 / Jugador 2 / Los dos, `joke_weapons`); `vf2run --joke M`. Comprobado con
+  capturas: Joe con mazorcas de maíz, Red Eye con papardas.
+- **Traje alternativo**: mantener Start al elegir (0x532950, bits 4 y 5 al elegir: +0x1c). Ya está en
+  el juego; no hace falta opción.
+- **Cara grande** tras muchas victorias seguidas (la selección se acerca a la cara): del juego, sin
+  opción.
+- **Gris / metal**: en el arcade solo el clon del escenario especial (Brilliant Room). El modelo se
+  carga con un modo en g3 (0x249e0 lo guarda en +0x5c); el combate del clon pasa 0x56bd94 + 1 (1 gris,
+  2 metal, según el secreto de 0x56bd94). Forzar +0x5c del jugador en un escenario normal deja a los
+  luchadores invisibles (solo la sombra): necesita lo que monta ese escenario. Pendiente, si se quiere.
+- De Saturn, PC y PS2 (no del arcade): EXTRA SETTING de PS2 (cabeza grande, arma grande, invencible,
+  doble vida, «home run», gris), músicas arregladas, retratos; no están en esta ROM.
+
 ### Siguiente
 
 1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).

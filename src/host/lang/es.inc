@@ -772,3 +772,12 @@ T(LB_CUT_CROSS, "Cut Cross Street")
 T(LB_CUT_CROSS_HELP, "El interruptor CUT CROSS STREET del arcade (el escenario Cross Street).")
 T(LB_VOLUME, "Volumen del arcade")
 T(LB_VOLUME_HELP, "El MASTER VOLUME del arcade, 0-7 (el del juego; Sonido tiene los volúmenes del PC).")
+
+// ---- Last Bronx: Extras (lo que añade el port) ----
+T(P_EXTRAS, "Extras")
+T(M_EXTRAS_HELP, "Lo que añade este port: la intro de anime de la versión de Saturn.")
+T(X_INTRO, "Intro de Saturn al arrancar")
+T(X_INTRO_HELP, "Pone la intro de anime de la versión de Saturn antes de empezar el juego (cualquier tecla o botón la salta). El vídeo es tuyo: ponlo como intro.mpg en assets/video o en la carpeta de datos (tools/intro.sh lo convierte).")
+T(X_INTRO_PLAY, "Ver la intro de Saturn")
+T(X_INTRO_PLAY_HELP, "Pone ahora la intro de anime de la versión de Saturn (cualquier tecla o botón la salta). El juego espera.")
+T(X_INTRO_MISSING, "No está intro.mpg: pon tu vídeo en assets/video o en la carpeta de datos (tools/intro.sh lo convierte).")

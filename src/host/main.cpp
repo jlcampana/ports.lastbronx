@@ -209,6 +209,7 @@
 #include "online.h"
 #include "links.h"
 #include "text.h"
+#include "intro.h"
 #include "chime.h"
 #include "coin_sound.h"
 #include <future>
@@ -895,6 +896,7 @@ struct settings
 	// Display's own two rows for the gpu renderer: vsync, and how many frames it may keep in flight
 	// (see apply_display_settings, where the second one is explained)
 	int vsync = 1;
+	bool saturn_intro = true;   // (Last Bronx) Extras > la intro de Saturn al arrancar, si está el vídeo
 	bool hud = true;     // Display > HUD: the 2D over a fight (energy bars, timer, names...) drawn; off: the 3D and the backdrop only
 	int frame_limit = -1;   // Display > Frame limit: the pictures a second at most, 30 60 120 144; 0 none, -1 the screen's refresh (as before with vsync)
 	int on_screen = 1;   // the on-screen controls (a touch screen): 0 off, 1 while the player has no pad, 2 always
@@ -1090,6 +1092,7 @@ struct settings
 		flag("background_filter", smooth_bg);
 		flag("show_fps", show_fps);
 		flag("hud", hud);
+		flag("saturn_intro", saturn_intro);
 		num("frame_limit", frame_limit, -1, 1000);
 		if (frame_limit != -1 && frame_limit != 0 && frame_limit != 30 && frame_limit != 60 && frame_limit != 120 && frame_limit != 144) frame_limit = -1;
 		num("window_scale", window_scale, 0, 16);
@@ -1125,7 +1128,7 @@ struct settings
 			said = true;
 			return false;
 		}
-		fprintf(f, "# Virtua Fighter 2 settings (the in-game menu writes these)\n");
+		fprintf(f, "# Last Bronx settings (the in-game menu writes these)\n");
 		fprintf(f, "settings_version = %d\n", version);
 		fprintf(f, "scale = %d\npicture_shape = %d\nfullscreen = %d\nframe_timings = %d\nvolume = %d\narcade_mode = %d\n"
 				"background_filter = %d\nmusic_volume = %d\neffects_volume = %d\nantialiasing = %d\nshow_fps = %d\nscreen_filter = %d\nring_size = %d\nsmooth_motion = %d\npipelined_at = %d\narcade_coins = %d\nvsync = %d\nframes_in_flight = %d\n", scale, aspect,
@@ -1134,6 +1137,7 @@ struct settings
 		fprintf(f, "language = %s\n", language.c_str());
 		fprintf(f, "window_scale = %d\n", window_scale);
 		fprintf(f, "hud = %d\nframe_limit = %d\n", int(hud), frame_limit);
+		fprintf(f, "saturn_intro = %d\n", int(saturn_intro));
 		if (fs_window) fprintf(f, "fullscreen_window = 1\n");
 		if (fs_exclusive) fprintf(f, "fullscreen_exclusive = 1\n");
 		if (window_w > 0) fprintf(f, "window_w = %d\nwindow_h = %d\nwindow_x = %d\nwindow_y = %d\nwindow_maximised = %d\n", window_w, window_h, window_x, window_y, int(window_max));
@@ -4525,6 +4529,17 @@ int main(int argc, char **argv)
 	};
 	int online_at = 5;   // (the main page's Online row, as main_page last made it: where a match's end opens the Online page)
 	auto online_row = [&] { return online_at; };
+	// (Last Bronx) Extras: lo que añade el port (la intro de Saturn)
+	bool intro_now = false;   // (Ver la intro: al principio del siguiente paso del bucle)
+	auto extras_page = [&] {
+		menu_page p{ tr::P_EXTRAS, "", {} };
+		const bool have = !intro::find(find_assets(data), data).empty();
+		p.items.push_back({ tr::X_INTRO, have ? tr::X_INTRO_HELP : tr::X_INTRO_MISSING,
+			[&] { return on_off(cfg.saturn_intro); },
+			[&](int) { cfg.saturn_intro = !cfg.saturn_intro; cfg_dirty = true; } });
+		if (have) p.items.push_back({ tr::X_INTRO_PLAY, tr::X_INTRO_PLAY_HELP, {}, {}, [&] { intro_now = true; menu.close(); } });
+		return p;
+	};
 	auto main_page = [&] {
 		menu_page p{ "", "", {} };
 		if (online.playing() || g_match_board) {   // (the match goes on under the menu; or it's starting, on its board)
@@ -4547,6 +4562,7 @@ int main(int argc, char **argv)
 		if (model2a::VF2_FEATURES) p.items.push_back({ tr::P_ONLINE, tr::M_ONLINE_HELP, {}, {}, [&] { menu.push(online_page()); } });
 		p.items.push_back({ tr::P_CONTROLS, tr::M_CONTROLS_HELP, {}, {}, [&] { menu.push(controls_page()); } });
 		if (model2a::VF2_FEATURES) p.items.push_back({ tr::P_CHEATS, tr::M_CHEATS_HELP, {}, {}, [&] { menu.push(cheats_page()); } });
+		if (!model2a::VF2_FEATURES) p.items.push_back({ tr::P_EXTRAS, tr::M_EXTRAS_HELP, {}, {}, [&] { menu.push(extras_page()); } });
 		p.items.push_back({ tr::M_QUIT, tr::M_QUIT_HELP, {}, {}, [&] { running = false; } });
 		return p;
 	};
@@ -5081,8 +5097,18 @@ int main(int argc, char **argv)
 			}
 		}
 	};
+	// (Last Bronx) la intro de Saturn: al arrancar (Extras), o pedida desde el menú
+	auto play_intro = [&] {
+		const std::string f = intro::find(find_assets(data), data);
+		if (f.empty()) return;
+		finish_async(false);
+		if (audio) SDL_ClearAudioStream(audio);
+		intro::play(win, ren, f, cfg.volume / 100.0f);
+	};
+	if (cfg.saturn_intro && !hidden) play_intro();
 	while (running) {
 		const int64_t pass = passes++;
+		if (intro_now) { intro_now = false; play_intro(); }
 		marker_done(false);
 		// (tests: a room hosted, or joined with its code, or a random opponent looked for, as the menu would, once the
 		// game's past its start)

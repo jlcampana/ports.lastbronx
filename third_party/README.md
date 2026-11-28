@@ -18,6 +18,12 @@ Archivos de vf2-recomp que ya hemos cambiado (lo indican en su cabecera):
 - `src/rec/i960_analyse.*`: descubrimiento de código y partición en funciones
   (adaptado: sin el mapa de VF2 y con los textos del mapa de Last Bronx).
 
+## pl_mpeg (MIT)
+
+<https://github.com/phoboslab/pl_mpeg>, commit `c871f2be022e` (Dominic Szablewski), sin cambios:
+`third_party/pl_mpeg/pl_mpeg.h` (licencia MIT en su cabecera). Decodifica el MPEG-1 y el MP2
+de la intro de Saturn (`src/host/intro.cpp`).
+
 ## MAME (BSD-3-Clause)
 
 <https://github.com/mamedev/mame>, tal como lo trae vf2-recomp (sin cambios

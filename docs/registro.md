@@ -92,6 +92,19 @@
   Quedan nombres de VF2 en los paquetes de Mac/Windows/Deck (`VirtuaFighter2`, el bundle id)
   y en las herramientas de desarrollo (`vf2run`, `vf2dis`...): se tocan al empaquetar.
 
+### Intro de Saturn (2026-11-28)
+
+- El vídeo del usuario (`assets/video/intro.mkv`, VP9 + AAC) se convierte con `tools/intro.sh` a
+  MPEG-1 1440x1080 + MP2 (`intro.mpg`, ~190 MB) y lo reproduce `src/host/intro.cpp` con pl_mpeg
+  (MIT, un solo fichero, sin dependencias: vale igual en la Deck). Las cabeceras de FFmpeg no
+  están instaladas y en la Deck no estaría garantizado.
+- Al arrancar (Extras > Intro de Saturn al arrancar, guardado como `saturn_intro`) y desde
+  Extras > Ver la intro de Saturn. Cualquier tecla, botón o clic la salta. Imagen 4:3 con bandas,
+  sonido en un stream propio al volumen general.
+- Comprobado: va a tiempo real (21,7 s de vídeo en 21,7 s), ~8 ms de decodificación por paso en
+  el i5-6500; `LB_INTRO_SHOT=f.bmp` guarda la imagen a los 15 s.
+- Ojo al probar con `timeout`: el SIGTERM llega a SDL como salir y la intro se corta.
+
 ### Siguiente
 
 1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
@@ -111,7 +124,7 @@
   objetos manda dibujar. vf2-recomp lo resolvió con fondos pintados (lo que apagamos con
   `VF2_FEATURES`).
 - **Opciones propias en el menú del juego**, más allá de los ajustes del arcade.
-- **La intro anime de la versión de Saturn**: el usuario pasará su copia del juego. Hay que ver el
+- **La intro anime de la versión de Saturn** (hecho, ver arriba): el usuario pasará su copia del juego. Hay que ver el
   formato del vídeo en el disco (probablemente Sega FILM/Cinepak) y reproducirlo antes del
   arranque o desde el menú; sin incluir nada del disco en el repo.
   Ya está en `assets/video/intro.mkv` (sin versionar): 60 s, VP9 1920x1440 (4:3, 30 fps,

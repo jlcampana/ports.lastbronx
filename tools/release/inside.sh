@@ -51,11 +51,12 @@ cp $B/bin/lastbronx "$P/lastbronx" && strip "$P/lastbronx"
 cp -L $D/sdl/lib/libSDL3.so.0 "$P/lib/"
 cp -R assets/ui assets/fonts "$P/assets/"
 cp assets/icon/icon.png "$P/icon.png"
-cp tools/release/LastBronx.sh tools/release/instalar.sh tools/release/steam-art.py tools/release/LEEME.txt \
+cp tools/release/LastBronx.sh tools/release/instalar.sh tools/release/steam-art.py \
 	$D/LICENSES.txt "$P/"
+cp tools/release/README-linux.txt "$P/README.txt"
 cp tools/intro.sh "$P/convertir-intro.sh"
-printf 'Pon aquí tu lastbrnx.zip (el set de MAME de Last Bronx).\nPut your lastbrnx.zip (MAME set) here.\n' > "$P/roms/LEEME.txt"
-printf 'Pon aquí intro.mpg (../convertir-intro.sh video.mp4).\nPut intro.mpg here (../convertir-intro.sh video.mp4).\n' > "$P/assets/video/LEEME.txt"
+printf 'Put your lastbrnx.zip (the MAME set of Last Bronx) here.\n' > "$P/roms/README.txt"
+printf 'Put intro.mpg here (made with ../convertir-intro.sh intro.mp4; see ../README.txt).\n' > "$P/assets/video/README.txt"
 echo "$VF2_VERSION" > "$P/VERSION"
 chmod +x "$P/lastbronx" "$P/LastBronx.sh" "$P/instalar.sh" "$P/convertir-intro.sh"
 OUT=$D/LastBronx-$VF2_VERSION-$NAME.tar.gz

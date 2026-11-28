@@ -9,8 +9,9 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 
 ## Convenciones
 
-- Idioma: español en docs, código (comentarios), commits y al hablar con el
-  usuario.
+- Idioma: la documentación del repo (README, `docs/`, el README del paquete y los mensajes
+  de los scripts para el jugador) en **inglés** (decisión del usuario, 2026-11-28); comentarios
+  del código, commits y al hablar con el usuario, en español.
 - La documentación y el registro de trabajo van en el repo (`docs/`), no en la
   memoria de `~/.claude`.
 - Nunca subir archivos de juego ni nada derivado de ellos: `build/`, `ref/` y
@@ -46,7 +47,7 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 - `tools/cobertura.sh` + `tools/lbcov.cpp`: cobertura real del i960 con el depurador de
   MAME (`ROMS=<carpeta con lastbrnx.zip y segabill.zip>`). Muy lenta (~100x).
 - `src/`, `third_party/`: piezas de vf2-recomp y MAME (`third_party/README.md`).
-- `docs/`: hardware, ROMs y registro de trabajo (`docs/registro.md`).
+- `docs/`: hardware, ROMs y registro de trabajo (`docs/worklog.md`).
 - `ref/` (no versionado): referencias clonadas.
   - `ref/vf2-recomp` (MIT): **Virtua Fighter 2 en Model 2A**, i960 recompilado y el
     resto de la placa portado de MAME. Base principal del port.

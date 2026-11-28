@@ -25,8 +25,8 @@ case "$ids" in
 	pk=(gcc-c++ clang make pkg-config SDL3-devel freetype2-devel zlib-devel git curl python3)
 	((INTRO)) && pk+=(ffmpeg yt-dlp)
 	run zypper install -y "${pk[@]}" ;;
-*) echo "No conozco esta distribución ($ID). Hace falta: un compilador de C++20 (clang o g++), make, pkg-config y los" >&2
-   echo "paquetes de desarrollo de SDL3 (3.2 o posterior), FreeType y zlib." >&2; exit 1 ;;
+*) echo "Unknown distribution ($ID). You need: a C++20 compiler (clang or g++), make, pkg-config and the" >&2
+   echo "development packages of SDL3 (3.2 or later), FreeType and zlib." >&2; exit 1 ;;
 esac
-pkg-config --modversion sdl3 >/dev/null 2>&1 || { echo "No encuentro SDL3 con pkg-config: tu distribución puede no traerlo aún; usa tools/deck/build.sh linux (contenedor)" >&2; exit 1; }
-echo "Listo: tools/linux/build.sh"
+pkg-config --modversion sdl3 >/dev/null 2>&1 || { echo "pkg-config cannot find SDL3: your distribution may not have it yet; use tools/linux/build.sh --release (container)" >&2; exit 1; }
+echo "Done: tools/linux/build.sh"

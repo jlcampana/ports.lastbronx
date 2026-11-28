@@ -1,120 +1,116 @@
 # Last Bronx Recomp
 
-**Last Bronx / Tokyo Bangaichi** (SEGA, 1996, Model 2B CRX) como juego nativo para Linux y Steam
-Deck: el programa del i960 de la placa, recompilado a código nativo a partir de tu ROM, y el resto
-de la placa (SHARC, geometrizador, renderer, tiles, sonido) como código propio o portado de MAME.
+**Last Bronx / Tokyo Bangaichi** (SEGA, 1996, Model 2B CRX) as a native game for Linux and the
+Steam Deck: the board's i960 program, recompiled to native code from your ROM, and the rest of the
+board (SHARC, geometrizer, renderer, tiles, sound) as our own code or ported from MAME.
 
-Es un **fork de [vf2-recomp](https://github.com/mr-finster/vf2-recomp)** (Virtua Fighter 2 en
-Model 2A, de mr-finster): de ahí vienen el recompilador del i960, el renderer, el sonido y el host
-(menú, mandos, pantalla ancha). Aquí la máquina pasa a Model 2B (con el SHARC en lugar del TGP) y
-todo se adapta a Last Bronx.
+It is a **fork of [vf2-recomp](https://github.com/mr-finster/vf2-recomp)** (Virtua Fighter 2 on
+Model 2A, by mr-finster): the i960 recompiler, the renderer, the sound and the host (menu, gamepads,
+widescreen) come from there. Here the machine becomes a Model 2B (a SHARC instead of the TGP) and
+everything is adapted to Last Bronx.
 
-> Proyecto de aficionados, no oficial: ni hecho, ni aprobado, ni soportado por SEGA.
-> **No incluye nada del juego**: necesitas tu propio volcado de la recreativa.
+> An unofficial fan project: not made, approved or supported by SEGA.
+> **No game files are included**: you need your own dump of the arcade game.
 
-*English, in short: an unofficial native Linux / Steam Deck port of SEGA's Last Bronx arcade game,
-forked from vf2-recomp. Bring your own MAME `lastbrnx.zip`. Downloads in
-[Releases](https://github.com/jlcampana/recomp.lastbronx/releases).*
+## ROMs
 
-## Las ROMs
+You need MAME's **`lastbrnx`** set (`lastbrnx.zip`, Last Bronx Export rev. A):
 
-Hace falta el set de MAME **`lastbrnx`** (`lastbrnx.zip`, Last Bronx Export rev. A):
-
-| Qué | Ficheros (MAME) |
+| What | Files (MAME names) |
 | --- | --- |
-| Programa del i960 (Export, el que usa el port) | `epr-19061a.15`, `epr-19062a.16` |
-| Datos, 3D, texturas, sonido (comunes a todas las versiones) | `mpr-19048.9` … `mpr-19058.34` |
+| i960 program (Export, the one the port is built on) | `epr-19061a.15`, `epr-19062a.16` |
+| Data, 3D, textures, sound (shared by every version) | `mpr-19048.9` … `mpr-19058.34` |
 
-- También valen las versiones de **USA** (`epr-19059a/19060a`, set `lastbrnxu`) o **Japón**
-  (`epr-19046a/19047a`, set `lastbrnxj`) si su programa está en el zip: el juego elige la primera
-  que encuentre entera (Export si están todas, como en un set *non-merged* o *merged* de MAME).
-- Los ficheros se reconocen por su CRC, no por su nombre.
-- El billboard (`segabill.zip`) que pide MAME **no** hace falta.
+- The **USA** (`epr-19059a/19060a`, set `lastbrnxu`) or **Japan** (`epr-19046a/19047a`, set
+  `lastbrnxj`) programs work too if they're in the zip: the game uses the first complete version it
+  finds (Export when there are several, as in a *non-merged* or *merged* MAME set).
+- Files are recognised by their CRC, not their names.
+- The billboard (`segabill.zip`) that MAME asks for is **not** needed.
 
-El juego lee `roms/lastbrnx.zip` junto al programa (o el zip que le pases por la línea de
-órdenes); si no lo encuentra, te deja elegirlo con un selector de ficheros y lo copia ahí.
+The game reads `roms/lastbrnx.zip` next to the program (or a zip given on the command line); if it
+isn't there, it lets you pick it with a file picker and copies it there.
 
-## Jugar (releases)
+## Playing (releases)
 
-En [Releases](https://github.com/jlcampana/recomp.lastbronx/releases) hay dos paquetes:
+[Releases](https://github.com/jlcampana/recomp.lastbronx/releases) has two packages:
 
-- `LastBronx-<versión>-steamdeck.tar.gz`: optimizado para la CPU de la Steam Deck (Zen 2).
-- `LastBronx-<versión>-linux-x86_64.tar.gz`: para cualquier PC Linux x86-64.
+- `LastBronx-<version>-steamdeck.tar.gz`: tuned for the Steam Deck's CPU (Zen 2).
+- `LastBronx-<version>-linux-x86_64.tar.gz`: for any x86-64 Linux PC.
 
-Los dos van compilados contra el Steam Runtime de Valve (llevan su SDL3), así que funcionan en
-SteamOS y en casi cualquier distribución con Vulkan. Para instalarlo:
+Both are built against Valve's Steam Runtime (and carry their own SDL3), so they run on SteamOS and
+on almost any distribution with Vulkan. To install:
 
 ```sh
-tar xzf LastBronx-*-steamdeck.tar.gz     # o el de linux-x86_64
+tar xzf LastBronx-*-steamdeck.tar.gz     # or the linux-x86_64 one
 cd LastBronx
-./instalar.sh --rom /ruta/a/lastbrnx.zip
+./instalar.sh --rom /path/to/lastbrnx.zip
 ```
 
-`instalar.sh` lo copia a `~/Games/LastBronx` (en la Deck pregunta si lo quieres en la tarjeta SD),
-lo añade a **Steam** como juego nativo (sin Proton) con las imágenes de
-[SteamGridDB](https://www.steamgriddb.com/game/5245248) (portada, cabecera, fondo, logo e icono,
-que descarga al instalar) y, en un PC, al menú de aplicaciones. Al actualizar, tus ajustes, la ROM
-y la intro se quedan. `./instalar.sh --help` para el resto de opciones. Más detalles (controles,
-extras) en el `LEEME.txt` del paquete.
+`instalar.sh` copies the game to `~/Games/LastBronx` (on the Deck it asks whether you want it on
+the SD card), adds it to **Steam** as a native game (no Proton) with the
+[SteamGridDB](https://www.steamgriddb.com/game/5245248) artwork (cover, header, hero, logo and icon,
+downloaded at install time) and, on a PC, to the applications menu. When updating, your settings,
+ROM and intro are kept. `./instalar.sh --help` lists the other options. More details (controls,
+extras) in the package's `README.txt`.
 
-## La intro de anime de Saturn (opcional)
+## The Saturn anime intro (optional)
 
-La versión de Saturn de Last Bronx tenía una intro de anime. El juego la reproduce al arrancar si
-encuentra `assets/video/intro.mpg` (cualquier tecla o botón la salta; en **Extras** se puede ver o
-desactivar). No va en el repo ni en los paquetes:
+The Saturn version of Last Bronx had an anime intro. The game plays it at start-up if it finds
+`assets/video/intro.mpg` (any key or button skips it; **Extras** in the menu plays it again or turns
+it off). It isn't in the repo or the packages:
 
-1. Descarga el vídeo de YouTube <https://youtu.be/nI23Gm2jvAE> **en mp4** (por ejemplo con
+1. Download the YouTube video <https://youtu.be/nI23Gm2jvAE> **as mp4** (for example with
    [yt-dlp](https://github.com/yt-dlp/yt-dlp): `yt-dlp -f "bv*[ext=mp4]+ba[ext=m4a]" --merge-output-format mp4 -o intro.mp4 https://youtu.be/nI23Gm2jvAE`).
-2. Conviértelo al formato que reproduce el juego (MPEG-1 con sonido MP2, 1440x1080) con `ffmpeg`:
-   en el paquete, `./convertir-intro.sh intro.mp4`; en el repo, `tools/intro.sh intro.mp4`. Lo deja
-   en `assets/video/intro.mpg` (unos 190 MB).
+2. Convert it to the format the game plays (MPEG-1 with MP2 sound, 1440x1080) with `ffmpeg`: in
+   the package, `./convertir-intro.sh intro.mp4`; in the repo, `tools/intro.sh intro.mp4`. It writes
+   `assets/video/intro.mpg` (about 190 MB).
 
-Con `yt-dlp` y `ffmpeg` instalados se puede hacer todo de una vez:
-`./instalar.sh --intro https://youtu.be/nI23Gm2jvAE` (o `tools/intro.sh <url>`). En la Steam Deck
-no suele haber `ffmpeg`: conviértelo en un PC y copia `intro.mpg` a `assets/video/` del juego.
+With `yt-dlp` and `ffmpeg` installed, both steps at once:
+`./instalar.sh --intro https://youtu.be/nI23Gm2jvAE` (or `tools/intro.sh <url>`). The Steam Deck
+usually has no `ffmpeg`: convert it on a PC and copy `intro.mpg` to the game's `assets/video/`.
 
-## Compilar
+## Building
 
-### Linux (para tu máquina)
+### Linux (for your own machine)
 
 ```sh
-tools/linux/deps.sh      # dependencias: compilador, make, SDL3, FreeType, zlib (y ffmpeg + yt-dlp)
-tools/linux/build.sh     # build/bin/lastbronx y las herramientas
-build/bin/lastbronx /ruta/a/lastbrnx.zip
+tools/linux/deps.sh      # dependencies: compiler, make, SDL3, FreeType, zlib (and ffmpeg + yt-dlp)
+tools/linux/build.sh     # build/bin/lastbronx and the tools
+build/bin/lastbronx /path/to/lastbrnx.zip
 ```
 
-`deps.sh` conoce Fedora, Debian/Ubuntu, Arch y openSUSE (SDL3 hace falta en versión 3.2 o
-posterior: Ubuntu 25.04, Debian 13, Fedora 42 o más nuevas). A mano, en Fedora:
-`sudo dnf install gcc-c++ make SDL3-devel freetype-devel zlib-ng-compat-devel`, y `make -j$(nproc)`.
+`deps.sh` knows Fedora, Debian/Ubuntu, Arch and openSUSE (SDL3 3.2 or later is needed: Ubuntu
+25.04, Debian 13, Fedora 42 or newer). By hand, on Fedora:
+`sudo dnf install gcc-c++ make SDL3-devel freetype-devel zlib-ng-compat-devel`, then `make -j$(nproc)`.
 
-### Steam Deck (y el paquete de Linux)
+### Steam Deck (and the Linux package)
 
 ```sh
-tools/deck/deps.sh              # podman (o docker) y la imagen del Steam Runtime 3 «sniper» (~2 GB)
+tools/deck/deps.sh              # podman (or docker) and the Steam Runtime 3 "sniper" image (~2 GB)
 tools/deck/build.sh             # build/release/LastBronx-<v>-steamdeck.tar.gz
 tools/linux/build.sh --release  # build/release/LastBronx-<v>-linux-x86_64.tar.gz
 ```
 
-Los dos paquetes se compilan en el contenedor del SDK del Steam Runtime de Valve (con SDL3 3.4 y
-FreeType compilados ahí), igual que los de vf2-recomp, para que el binario funcione con las
-bibliotecas de cualquier Steam. `LB_VERSION=v0.1.0` fija la versión que muestra el menú.
+Both packages are built in the container of Valve's Steam Runtime SDK (with SDL3 3.4 and FreeType
+built there), as vf2-recomp's are, so the binary runs with the libraries every Steam install has.
+`LB_VERSION=v0.1.0` sets the version shown in the menu.
 
-## Estado
+## Status
 
-| Parte | Estado |
+| Part | Status |
 | --- | --- |
-| i960: recompilado a nativo con el mapa de Last Bronx | Funciona; idéntico al intérprete en los frames comprobados |
-| SHARC (coprocesador): intérprete de MAME, con las esperas de las FIFOs saltadas | Funciona; idéntico sin el salto. Un frame cuesta ~4 ms (i5-6500) |
-| Modo demo, partidas, 3D, 2D | Funcionan |
-| Comparación con MAME frame a frame | Imagen y RAM idénticas en demo (12 000 frames) y en una partida (`tools/mame_snap.sh`) |
-| Menú, mandos | Los de vf2-recomp; ajustes del arcade, botones y combinaciones reasignables |
-| Pantalla ancha | 16:9, 21:9 o la forma de la ventana: el 3D se ensancha, el HUD queda en 4:3 |
-| Extras | Intro de Saturn (el vídeo del jugador), Red Eye jugable, armas de broma |
-| Steam Deck | Paquete e instalador; pendiente de probar en la Deck |
+| i960: recompiled to native code with Last Bronx's code map | Works; identical to the interpreter in the frames checked |
+| SHARC (coprocessor): MAME's interpreter, skipping its FIFO wait loops | Works; identical without the skip. A frame costs ~4 ms (i5-6500) |
+| Attract mode, games, 3D, 2D | Work |
+| Frame-by-frame comparison with MAME | Picture and RAM identical in attract mode (12,000 frames) and in a game (`tools/mame_snap.sh`) |
+| Menu, gamepads | vf2-recomp's; arcade settings, remappable buttons and button combinations |
+| Widescreen | 16:9, 21:9 or the window's shape: the 3D is widened, the HUD stays 4:3 |
+| Extras | Saturn intro (the player's video), playable Red Eye, joke weapons |
+| Steam Deck | Package and installer; not yet tested on a real Deck |
 
-Documentación técnica en `docs/` (empieza por `docs/plan.md` y `docs/registro.md`).
+Technical documentation in `docs/` (start with `docs/plan.md` and `docs/worklog.md`).
 
-## Licencia
+## License
 
-MIT (`LICENSE`), como vf2-recomp. El código de MAME conserva su BSD-3-Clause; el resto de
-terceros, en `third_party/README.md`. Last Bronx es © SEGA.
+MIT (`LICENSE`), as vf2-recomp. MAME's code keeps its BSD-3-Clause license; the other third-party
+code is listed in `third_party/README.md`. Last Bronx is © SEGA.

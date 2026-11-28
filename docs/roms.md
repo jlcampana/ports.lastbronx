@@ -1,89 +1,85 @@
-# ROMs de Last Bronx (Model 2B CRX)
+# Last Bronx ROMs (Model 2B CRX)
 
-Sets en `/run/media/pandi/Roms/isos.ports/lastbrox/`:
+Sets looked at:
 
-| Zip | Contenido |
+| Zip | Contents |
 | --- | --- |
-| `lastbrnx_mame0228.zip` | Set completo de MAME: datos + programa Export, US (`lastbrnxu/`) y JP (`lastbrnxj/`) |
-| `lastbrnx.zip` | Datos + programa Export (nombres cortos `ep`/`mp`) |
-| `lastbrnxj.zip` | Datos + programa JP |
-| `lastbexp.zip` | Solo el programa Export (+ un `readme.html` de una web de ROMs) |
+| `lastbrnx_mame0228.zip` | Full MAME set: data + Export, US (`lastbrnxu/`) and JP (`lastbrnxj/`) programs |
+| `lastbrnx.zip` | Data + Export program (short names `ep`/`mp`) |
+| `lastbrnxj.zip` | Data + JP program |
 
-Las ROMs de datos (`mpr-*`) son idénticas en todos los sets (mismo SHA1).
+The data ROMs (`mpr-*`) are identical in every set (same SHA1).
 
-## Regiones
+## Regions
 
-`tools/romset.py` las escribe en `build/rom/`. Las regiones de 32 bits se
-montan con `ROM_LOAD32_WORD`: la ROM de offset 0 da los bits 0-15 y la de
-offset 2 los bits 16-31, en little-endian (como las lee el i960).
+`tools/romset.py` writes them to `build/rom/`. The 32-bit regions are put together with
+`ROM_LOAD32_WORD`: the ROM at offset 0 gives bits 0-15 and the one at offset 2 bits 16-31,
+little-endian (as the i960 reads them).
 
-| Región | Tamaño | ROMs | Dirección i960 |
+| Region | Size | ROMs | i960 address |
 | --- | --- | --- | --- |
 | `maincpu` | 1 MB | `epr-19061a.15` + `epr-19062a.16` (Export) | `0x00000000` |
 | `main_data` | 16 MB | `mpr-19050.11`+`19051.12` (0x000000), `19048.9`+`19049.10` (0x800000) | `0x02000000` |
-| `polygons` | 8 MB | `mpr-19052.17` + `19053.21` | la lee el coprocesador / geometrizador |
-| `textures` | 8 MB (4 MB usados) | `mpr-19055.27` + `19054.25` | ídem |
-| `audiocpu` | 512 KB | `mpr-19056.31` | 68000 (16 bits big-endian; `romset.py` la deja tal cual) |
+| `polygons` | 8 MB | `mpr-19052.17` + `19053.21` | read by the coprocessor / geometrizer |
+| `textures` | 8 MB (4 MB used) | `mpr-19055.27` + `19054.25` | likewise |
+| `audiocpu` | 512 KB | `mpr-19056.31` | 68000 (16-bit big-endian; `romset.py` leaves it as is) |
 | `samples` | 8 MB | `mpr-19057.32` (0x000000), `19058.34` (0x400000) | SCSP |
 
-Versiones del programa:
+Program versions:
 
-| Versión | ROMs | SHA1 |
+| Version | ROMs | SHA1 |
 | --- | --- | --- |
 | Export rev. A (base) | `epr-19061a.15` / `epr-19062a.16` | `fa63081b…` / `a85ca36a…` |
 | US rev. A | `epr-19059a.15` / `epr-19060a.16` | `c6b7a578…` / `a0904c97…` |
 | JP rev. A | `epr-19046a.15` / `epr-19047a.16` | `e57320ac…` / `87214f28…` |
 
-No hay ROM de programa para el SHARC: el i960 le sube el programa a través de
-`0x008c0000` (IOP externo) y `0x00804000` (`geo_prg`), así que está dentro de
-`maincpu` o de `main_data`. Hay que localizarlo.
+There's no program ROM for the SHARC: the i960 uploads its programs through `0x008c0000`
+(external IOP) and `0x00804000` (`geo_prg`) from `maincpu` (see `docs/sharc.md`).
 
-El billboard (Z80, `epr-18022.ic2`) que lista MAME no hace falta.
+The billboard (Z80, `epr-18022.ic2`) that MAME lists isn't needed.
 
-## Programa i960 (Export)
+## i960 program (Export)
 
-Registro de arranque (i960 KA/KB, primeras palabras en `0x0`):
+Boot record (i960 KA/KB, the first words at `0x0`):
 
-| Campo | Valor |
+| Field | Value |
 | --- | --- |
 | SAT | `0x00000000` |
 | PRCB | `0x000000b0` |
-| IP inicial | `0x00000730` |
-| Pila de interrupciones (PRCB+24) | `0x00530000` (en `workram`) |
+| Initial IP | `0x00000730` |
+| Interrupt stack (PRCB+24) | `0x00530000` (in `workram`) |
 
-- Ocupa hasta `~0xF6180`; el resto es `0xFF`.
-- Contiene las cadenas de error de fallos del i960 (`SYSTEM PROCEDURE ENTRY
-  ERROR %08x %08x`, `Trace Faults…`), con formato tipo `printf`. Parece C
-  compilado, lo que facilita la recompilación.
+- It fills up to `~0xF6180`; the rest is `0xFF`.
+- It has the i960 fault error strings (`SYSTEM PROCEDURE ENTRY ERROR %08x %08x`,
+  `Trace Faults…`), `printf`-style. It looks like compiled C, which makes recompiling easier.
 
-## Mapa de memoria del i960 (Model 2B CRX, según MAME)
+## i960 memory map (Model 2B CRX, per MAME)
 
-| Rango | Uso |
+| Range | Use |
 | --- | --- |
-| `0x00000000-0x001fffff` | ROM de programa |
+| `0x00000000-0x001fffff` | Program ROM |
 | `0x00200000-0x0023ffff` | RAM (2B) |
-| `0x00500000-0x005fffff` | RAM de trabajo |
-| `0x00800000-0x00803fff` | Geometrizador |
-| `0x00804000-0x00807fff` | `geo_prg` (programa/FIFO del SHARC) |
-| `0x00880000-0x00887fff` | Puerto de función y FIFO del coprocesador |
-| `0x008c0000-0x008c0fff` | IOP externo del SHARC |
-| `0x00900000-0x0091ffff` | `bufferram` (espejos hasta 0x97ffff) |
-| `0x00980000-0x0098003f` | Control: coprocesador, FIFO, vídeo, id TGP |
-| `0x009c0000` | UART i8251 |
-| `0x00e00000` | Control de CPU (estados de espera) |
-| `0x00e80000-0x00e80007` | Petición, ACK y habilitación de IRQ |
-| `0x00f00000-0x00f0000f` | Temporizadores |
-| `0x01000000-0x010fffff` | Tilemaps (System 24): tiles, sincronización y caracteres |
-| `0x01800000-0x01803fff` | Paleta |
-| `0x01810000-0x0181bfff` | Traducción de color |
-| `0x0181c000` | zclip 3D |
-| `0x01a00000` | Placa de comunicaciones |
-| `0x01c00000-0x01c0001f` | E/S 315-5649 (controles) |
-| `0x01d00000-0x01d03fff` | SRAM de respaldo |
+| `0x00500000-0x005fffff` | Work RAM |
+| `0x00800000-0x00803fff` | Geometrizer |
+| `0x00804000-0x00807fff` | `geo_prg` (the SHARC's program/FIFO) |
+| `0x00880000-0x00887fff` | Coprocessor function port and FIFO |
+| `0x008c0000-0x008c0fff` | The SHARC's external IOP |
+| `0x00900000-0x0091ffff` | `bufferram` (mirrored up to 0x97ffff) |
+| `0x00980000-0x0098003f` | Control: coprocessor, FIFO, video, TGP id |
+| `0x009c0000` | i8251 UART |
+| `0x00e00000` | CPU control (wait states) |
+| `0x00e80000-0x00e80007` | IRQ request, ACK and enable |
+| `0x00f00000-0x00f0000f` | Timers |
+| `0x01000000-0x010fffff` | Tilemaps (System 24): tiles, sync and characters |
+| `0x01800000-0x01803fff` | Palette |
+| `0x01810000-0x0181bfff` | Colour translation |
+| `0x0181c000` | 3D zclip |
+| `0x01a00000` | Comms board |
+| `0x01c00000-0x01c0001f` | 315-5649 I/O (controls) |
+| `0x01d00000-0x01d03fff` | Backup SRAM |
 | `0x02000000-0x03ffffff` | `main_data` |
-| `0x10000000-0x101fffff` | Modo de render |
-| `0x11000000-0x113fffff` | RAM de texturas 0/1 |
-| `0x11400000-0x1140ffff` | RAM de luminancia |
+| `0x10000000-0x101fffff` | Render mode |
+| `0x11000000-0x113fffff` | Texture RAM 0/1 |
+| `0x11400000-0x1140ffff` | Luma RAM |
 
-Direcciones conocidas (de `Keisho/data/games.xml`, versión Export): victorias
-de P1 `0x0056bc18`, de P2 `0x0056bc1c`, créditos `0x0056ced0`.
+Known addresses (Export): P1 wins `0x0056bc18`, P2 wins `0x0056bc1c`, credits `0x0056ced0`.

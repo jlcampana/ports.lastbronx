@@ -311,7 +311,7 @@ public:
 		volume, chute_type, credits, coin_table, N };
 	struct lb_setting_info { u8 at; int lo, hi; };
 	static const lb_setting_info LB_SETTINGS[int(lb_setting::N)];
-	// Last Bronx: Extras > Red Eye, el jefe final (docs/registro.md). 0: como el arcade. bit 0: desbloqueado, como en
+	// Last Bronx: Extras > Red Eye, el jefe final (docs/worklog.md). 0: como el arcade. bit 0: desbloqueado, como en
 	// una recreativa donde se ha acabado el juego con los 8 (la marca de trabajo 0x56bd90, que el juego calcula de los
 	// contadores de la RAM con batería, que no se tocan): en la selección, →→←←↑↓↑↓↑↓ y luego el luchador que se elija
 	// es Red Eye. bits 1 y 2: el jugador 1 / 2 lo elige siempre (su marca del código, +0x54, puesta). Cada frame.

@@ -13,13 +13,13 @@
 # lastbrnx.zip en LastBronx/roms/.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-TARGET=${1:?linux o deck}
-[[ "$TARGET" == linux || "$TARGET" == deck ]] || { echo "destino: linux o deck" >&2; exit 1; }
+TARGET=${1:?linux or deck}
+[[ "$TARGET" == linux || "$TARGET" == deck ]] || { echo "target: linux or deck" >&2; exit 1; }
 IMG=registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest
 
 if command -v podman >/dev/null; then RUN=(podman run --security-opt label=disable --userns=keep-id)
 elif command -v docker >/dev/null; then RUN=(docker run --user "$(id -u):$(id -g)")
-else echo "Falta podman o docker: tools/deck/deps.sh" >&2; exit 1; fi
+else echo "podman or docker is missing: tools/deck/deps.sh" >&2; exit 1; fi
 
 # Las fuentes de SDL3, FreeType y zlib (comprobadas con su SHA-256), para compilarlas en el
 # contenedor y para LICENSES.txt

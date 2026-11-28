@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ "${1:-}" == --release ]]; then exec tools/release/container.sh linux; fi
 command -v pkg-config >/dev/null && pkg-config --exists sdl3 freetype2 zlib \
-	|| { echo "Faltan dependencias: tools/linux/deps.sh" >&2; exit 1; }
+	|| { echo "Missing dependencies: tools/linux/deps.sh" >&2; exit 1; }
 CXX=${CXX:-$(command -v clang++ >/dev/null && echo clang++ || echo g++)}
 make -j"$(nproc)" CXX="$CXX" "$@"
 ls -la build/bin/lastbronx

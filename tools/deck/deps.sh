@@ -13,9 +13,9 @@ if ! command -v podman >/dev/null && ! command -v docker >/dev/null; then
 	*" debian "*|*" ubuntu "*) run apt-get update && run apt-get install -y podman curl git ;;
 	*" arch "*) run pacman -S --needed --noconfirm podman curl git ;;
 	*" suse "*|*" opensuse "*) run zypper install -y podman curl git ;;
-	*) echo "Instala podman o docker con el gestor de paquetes de tu distribución" >&2; exit 1 ;;
+	*) echo "Install podman or docker with your distribution's package manager" >&2; exit 1 ;;
 	esac
 fi
 IMG=registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest
 if command -v podman >/dev/null; then podman pull "$IMG"; else docker pull "$IMG"; fi
-echo "Listo: tools/deck/build.sh"
+echo "Done: tools/deck/build.sh"

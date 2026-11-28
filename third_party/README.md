@@ -1,51 +1,49 @@
-# Código de terceros
+# Third-party code
 
 ## vf2-recomp (MIT)
 
 <https://github.com/mr-finster/vf2-recomp>, commit `13800395313d` (2026-11-16).
-Licencia en `third_party/vf2-recomp/LICENSE` (Copyright (c) 2026 mr-finster).
+License in `third_party/vf2-recomp/LICENSE` (Copyright (c) 2026 mr-finster).
 
-**Este proyecto es un fork de vf2-recomp** (todo su árbol salvo `android/`): `src/`,
-`tools/`, `assets/`, `Makefile` y `third_party/` vienen de ahí y se van adaptando a
-Model 2B. Su README y sus documentos están en `docs/vf2/`. Su nota sobre terceros,
-tal cual, al final de este archivo.
+**This project is a fork of vf2-recomp** (its whole tree except `android/`): `src/`, `tools/`,
+`assets/`, `Makefile` and `third_party/` come from there and are being adapted to Model 2B. Its
+README and documents are in `docs/vf2/`. Its note on third-party code, as it was, is at the end of
+this file.
 
-Archivos de vf2-recomp que ya hemos cambiado (lo indican en su cabecera):
+vf2-recomp files we have changed (their headers say so):
 
-- `src/core/mame_shim.*`, `src/core/dasm_shim.h`, `src/core/shim_include/`: sustituto
-  mínimo del framework de MAME para compilar sus cores sin cambios.
-- `src/rec/i960_decode.h`: decodificación del i960 para el recompilador.
-- `src/rec/i960_analyse.*`: descubrimiento de código y partición en funciones
-  (adaptado: sin el mapa de VF2 y con los textos del mapa de Last Bronx).
+- `src/core/mame_shim.*`, `src/core/dasm_shim.h`, `src/core/shim_include/`: a minimal stand-in
+  for MAME's framework, to build its cores unchanged.
+- `src/rec/i960_decode.h`: i960 decoding for the recompiler.
+- `src/rec/i960_analyse.*`: code discovery and splitting into functions (adapted: without VF2's
+  map and with the texts of Last Bronx's map).
 
 ## pl_mpeg (MIT)
 
-<https://github.com/phoboslab/pl_mpeg>, commit `c871f2be022e` (Dominic Szablewski), sin cambios:
-`third_party/pl_mpeg/pl_mpeg.h` (licencia MIT en su cabecera). Decodifica el MPEG-1 y el MP2
-de la intro de Saturn (`src/host/intro.cpp`).
+<https://github.com/phoboslab/pl_mpeg>, commit `c871f2be022e` (Dominic Szablewski), unchanged:
+`third_party/pl_mpeg/pl_mpeg.h` (MIT license in its header). Decodes the Saturn intro's MPEG-1
+video and MP2 sound (`src/host/intro.cpp`).
 
 ## MAME (BSD-3-Clause)
 
-<https://github.com/mamedev/mame>, tal como lo trae vf2-recomp (sin cambios
-salvo `private:` → `protected:` en `i960.h`).
+<https://github.com/mamedev/mame>, as vf2-recomp has it (unchanged except `private:` →
+`protected:` in `i960.h`).
 
-- `mame/i960/`: core Intel 80960 y su desensamblador (copyright-holders:
-  Farfetch'd, R. Belmont).
-- `mame/sharc/`: el ADSP-2106x SHARC (copyright-holders: Ville Linde): desensamblador
-  (`sharc_dasm.*`), tabla de opcodes (`sharcops_table.cpp`) y los fragmentos del
-  intérprete (`sharcops.hxx`, `compute.hxx`, `sharcdma.hxx`, `sharcinternal.ipp`), sin
-  cambios. `src/core/sharc.*` es el `sharc.cpp`/`sharc.h` de MAME sin el framework de
-  dispositivos ni el DRC (ver su cabecera). Para compilarlo, `src/core/dasm_shim.h` tiene además
-  `r64()` (lectura de instrucciones de 48 bits).
+- `mame/i960/`: the Intel 80960 core and its disassembler (copyright-holders: Farfetch'd,
+  R. Belmont).
+- `mame/sharc/`: the ADSP-2106x SHARC (copyright-holders: Ville Linde): disassembler
+  (`sharc_dasm.*`), opcode table (`sharcops_table.cpp`) and the interpreter's pieces
+  (`sharcops.hxx`, `compute.hxx`, `sharcdma.hxx`, `sharcinternal.ipp`), unchanged.
+  `src/core/sharc.*` is MAME's `sharc.cpp`/`sharc.h` without the device framework or the DRC (see
+  its header). To build it, `src/core/dasm_shim.h` also has `r64()` (48-bit instruction reads).
 
 ## SLJIT (BSD-2-Clause)
 
-`sljit/`, tal como lo trae vf2-recomp: generación de código nativo en tiempo de
-ejecución. Licencia en `sljit/LICENSE`.
+`sljit/`, as vf2-recomp has it: native code generation at run time. License in `sljit/LICENSE`.
 
 ---
 
-## Nota original de vf2-recomp sobre `third_party/`
+## vf2-recomp's original note on `third_party/`
 
 
 - `mame/`: MAME's i960 core and disassembler and its 68000, BSD-3-Clause (see mame/README.md for what else was ported from MAME).

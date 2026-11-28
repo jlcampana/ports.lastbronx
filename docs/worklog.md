@@ -240,3 +240,22 @@ Watch's review (2006-07-27). From the arcade:
 - **The Saturn version's anime intro** (done, see above), without anything from the disc in the
   repo.
 - **Unlock the final boss (Red Eye) as a fighter** (done, see above).
+
+### Red Eye's own place at the select (2026-11-28)
+
+- The user asked for the secret characters as places of their own after the last fighter, with a "?"
+  portrait. Extras > Red Eye > Own place at the select (the new default, `red_eye = 5`).
+- The select is a 2 x 4 grid: the cursor (0-7) at +0x8 of the player's block in state 4; left/right
+  flip bit 0, up/down add 6 or 2 mod 8; the fighter is `0x502b80[cursor]` (a .data table in RAM, more
+  data after it). The 3 instructions that read it (0x24b5c, 0x24fdc, 0x250a4) are pointed at a table of
+  ours in the ROM in memory (0x1fff00: the 8, and Red Eye at 8 and 9); the cursor goes to 8 with right
+  from 7 (bottom right) and back with left, after the frame (the game does nothing with those presses
+  there; a 9, right while on 8, goes back to 8). The grid is drawn by 0x265dc with the table as it was;
+  the 9th place is drawn by `model2a::red_eye_place` right of the last (layer 2, column 39, rows
+  35-45, 8 x 11 tiles) with a "?" of ours in char block 0x7f (free at the select). The player's 1P/2P
+  marker (6 x 3 tiles of layer 0, column 0x502c28[cursor & 1], row (cursor >> 1) * 11 + 3 or 8) is
+  moved next to the "?" (column 47) while on it.
+- Red Eye has no portrait: his entry in 0x502ba0 (the grid's graphics) only draws his name. The unused
+  9-entry tables at 0x5040b0/0x5040c0 belong to the records screen, not the select.
+- Checked in vf2run and the game: the "?" place, Red Eye's head, name and model at the select, back to
+  Kurosawa, the fight as Red Eye.

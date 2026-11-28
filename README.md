@@ -105,7 +105,7 @@ built there), as vf2-recomp's are, so the binary runs with the libraries every S
 | Frame-by-frame comparison with MAME | Picture and RAM identical in attract mode (12,000 frames) and in a game (`tools/mame_snap.sh`) |
 | Menu, gamepads | vf2-recomp's; arcade settings, remappable buttons and button combinations |
 | Widescreen | 16:9, 21:9 or the window's shape: the 3D is widened, the HUD stays 4:3 |
-| Extras | Saturn intro (the player's video), playable Red Eye, joke weapons |
+| Extras | Saturn intro (the player's video), playable Red Eye (his own "?" place at the select), joke weapons |
 | Steam Deck | Package and installer; not yet tested on a real Deck |
 
 Technical documentation in `docs/` (start with `docs/plan.md` and `docs/worklog.md`).

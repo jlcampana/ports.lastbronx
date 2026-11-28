@@ -1289,7 +1289,9 @@ void model2a::run_frame()
 	if (m_joke && !VF2_FEATURES)   // (Last Bronx: Extras > Armas de broma, set_joke_weapons)
 		for (int p = 0; p < 2; p++)
 			if (m_joke >> p & 1) write_dword(0x56b9c0 + 0x60 * p + 0x4c, 13);
+	if (!VF2_FEATURES) red_eye_place(false);
 	while (m_frame_number == f) timeslice();
+	if (!VF2_FEATURES) red_eye_place(true);
 	m_in1 = in_were[0]; m_in2 = in_were[1]; m_sw = sw_was;
 	take_audio();
 	m_scroll_hist[f % SCROLL_HIST] = { int64_t(f), m_tiles.tile_r(0x5002), m_tiles.tile_r(0x5006) };   // (smooth motion's backdrop)
@@ -3770,3 +3772,113 @@ void model2a::link_event()
 	link_schedule();
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// Last Bronx: Extras > Red Eye > Casilla propia (m_red_eye bit 3). La selección es una rejilla de 2 x 4
+// (el cursor, 0-7, en +0x8 de la ficha del jugador, 0x56b9c0 + p*0x60, en el estado 4; izquierda y
+// derecha cambian el bit 0, arriba y abajo suman 6 o 2 módulo 8) y el luchador es 0x502b80[cursor]
+// (una tabla de la sección de datos en RAM; detrás hay otros datos). Con la opción, las 3
+// instrucciones que traducen el cursor (0x24b5c, 0x24fdc, 0x250a4) leen una tabla nuestra en la ROM
+// en memoria (0x1fff00: las 8 y Red Eye, id 8, en el 8 y el 9) y el cursor llega al 8 con la derecha
+// desde el 7 (abajo a la derecha) y vuelve con la izquierda, tras el frame (el juego no hace nada con
+// esas pulsaciones ahí; un 9, la derecha estando en el 8, vuelve al 8). La rejilla la dibuja 0x265dc
+// con su tabla de siempre; la casilla 8 la dibujamos aquí a la derecha de la última (capa 2, columna
+// 39, filas 35-45: 8 x 11 tiles) con una "?" nuestra en el bloque de caracteres 0x7f (libre en la
+// selección; su paleta 0x7f es solo suya), mientras alguien elige. Red Eye no tiene retrato (su gráfico
+// en 0x502ba0[8] es solo su nombre). Nada de la ROM se copia: los tiles se dibujan aquí.
+// ---------------------------------------------------------------------------------------------
+namespace {
+constexpr u32 RE_TABLE = 0x502b80, RE_NEW_TABLE = 0x1fff00, RE_TILE0 = 0x3f80, RE_W = 8, RE_H = 11;
+constexpr u32 RE_READS[3] = { 0x24b5c, 0x24fdc, 0x250a4 };
+u8 re_qmark(int x, int y)   // 1 fondo, 2 borde, 3 la "?", 4 su sombra (la "?" de 12 x 12 puntos de 4 píxeles)
+{
+	static const char *const Q[12] = {
+		"            ", "    ####    ", "   ######   ", "  ###  ###  ", "       ###  ", "      ###   ",
+		"     ###    ", "     ##     ", "     ##     ", "            ", "     ##     ", "            ",
+	};
+	const int w = RE_W * 8, h = RE_H * 8;
+	if (x < 2 || y < 2 || x > w - 3 || y > h - 3) return 2;
+	const int ox = (w - 48) / 2, oy = (h - 48) / 2;
+	auto at = [&](int px, int py) { if (px < ox || py < oy) return false; const int cx = (px - ox) / 4, cy = (py - oy) / 4; return cx < 12 && cy < 12 && Q[cy][cx] == '#'; };
+	if (at(x, y)) return 3;
+	if (at(x - 4, y - 4)) return 4;
+	return 1;
+}
+constexpr u16 RE_COLOURS[5] = { 0x0000, 0x2483, 0x6318, 0x139f, 0x0842 };
+}
+
+void model2a::red_eye_place(bool after)
+{
+	auto &rom = m_roms.regions[romset::MAINCPU];
+	auto r32 = [&](u32 a) { return u32(rom[a] | rom[a + 1] << 8 | rom[a + 2] << 16 | u32(rom[a + 3]) << 24); };
+	auto w32 = [&](u32 a, u32 v) { for (int i = 0; i < 4; i++) rom[a + i] = u8(v >> (8 * i)); };
+	const bool on = (m_red_eye & 8) != 0;
+	if (!after) {
+		const u32 now = r32(RE_READS[0] + 4);
+		if ((now == RE_NEW_TABLE) != on && now == (on ? RE_TABLE : RE_NEW_TABLE)) {
+			if (on) {
+				static const u8 GRID[10] = { 4, 1, 2, 5, 7, 0, 6, 3, 8, 8 };
+				for (int i = 0; i < 10; i++) w32(RE_NEW_TABLE + 4 * i, GRID[i]);
+			}
+			for (u32 a : RE_READS) w32(a + 4, on ? RE_NEW_TABLE : RE_TABLE);
+			if (m_rec) m_rec->code_changed(0x24b00, 0x600);
+		}
+	}
+	if (!on) return;
+	bool selecting = false;
+	for (int p = 0; p < 2; p++) {
+		const u32 blk = 0x56b9c0 + 0x60 * p;
+		if (read_dword(blk + 4) != 4) { m_re_prev[p] = 0xff; continue; }
+		selecting = true;
+		const u8 in = p ? m_in2 : m_in1;   // (activas a 0)
+		const bool right = !(in & 0x40), left = !(in & 0x80);
+		const bool was_right = !(m_re_prev[p] & 0x40), was_left = !(m_re_prev[p] & 0x80);
+		if (!after) continue;
+		const u32 cur = read_dword(blk + 8);
+		if (cur == 9) write_dword(blk + 8, 8);
+		else if (right && !was_right && cur == 7) write_dword(blk + 8, 8);
+		else if (left && !was_left && cur == 8) write_dword(blk + 8, 7);
+		m_re_prev[p] = in;
+		// el marcador 1P/2P (6 x 3 tiles de la capa 0; 0x24570 lo pone en la columna 0x502c28[cursor & 1], 20 o 37,
+		// fila (cursor >> 1) * 11 + 0x502c30[jugador], 3 u 8): para el 8 lo dibuja en una quinta fila que no se ve;
+		// se lleva a la derecha de la "?" (columna 47, fila 36 / 41) y se borra al salir de ella
+		auto ent = [&](u32 row, u32 col) { const u32 a = 0x01000000 + (row * 64 + col) * 2; return u16(read_dword(a & ~3u) >> ((a & 2) * 8)); };
+		auto put = [&](u32 row, u32 col, u16 e) { const u32 a = 0x01000000 + (row * 64 + col) * 2, sh = (a & 2) * 8, w = read_dword(a & ~3u); write_dword(a & ~3u, (w & ~(0xffffu << sh)) | u32(e) << sh); };
+		const u32 base = p ? 8 : 3, src = 4 * 11 + base, dst = 3 * 11 + base;
+		if (read_dword(blk + 8) == 8) {
+			for (u32 y = 0; y < 3; y++)
+				for (u32 x = 0; x < 6; x++) { put(dst + y, 47 + x, ent(src + y, 20 + x)); put(src + y, 20 + x, 0); }
+			m_re_marker[p] = true;
+		} else if (m_re_marker[p]) {
+			for (u32 y = 0; y < 3; y++) for (u32 x = 0; x < 6; x++) put(dst + y, 47 + x, 0);
+			m_re_marker[p] = false;
+		}
+	}
+	if (!selecting || after) return;
+	// los tiles de la "?" y su paleta, si el bloque está libre o ya es nuestro
+	auto row_word = [&](int t, int r) {
+		u32 bits = 0;
+		for (int x = 0; x < 8; x++) bits |= u32(re_qmark((t % int(RE_W)) * 8 + x, (t / int(RE_W)) * 8 + r)) << (28 - 4 * x);
+		return (bits >> 16) | (bits << 16);
+	};
+	auto char_at = [&](int t, int r) { return 0x01080000u + ((RE_TILE0 + u32(t)) * 16 + u32(r) * 2) * 2; };
+	const int n = int(RE_W * RE_H);
+	for (int t = 0; t < n; t++)
+		for (int r = 0; r < 8; r++) { const u32 v = read_dword(char_at(t, r)); if (v && v != row_word(t, r)) return; }
+	for (int t = 0; t < n; t++)
+		for (int r = 0; r < 8; r++) if (read_dword(char_at(t, r)) != row_word(t, r)) write_dword(char_at(t, r), row_word(t, r));
+	for (int i = 0; i < 5; i++) {
+		const u32 a = 0x01800000 + (0x7f * 16 + u32(i)) * 2, sh = (a & 2) * 8, w = read_dword(a & ~3u);
+		if ((w >> sh & 0xffff) != RE_COLOURS[i]) write_dword(a & ~3u, (w & ~(0xffffu << sh)) | u32(RE_COLOURS[i]) << sh);
+	}
+	// la casilla en la capa 2, a la derecha de la última (con el bit de prioridad de la que tiene al lado)
+	const u32 layer = 0x01000000 + 2 * 0x2000;
+	for (u32 y = 0; y < RE_H; y++)
+		for (u32 x = 0; x < RE_W; x++) {
+			const u32 a = layer + ((35 + y) * 64 + 39 + x) * 2, side = layer + ((35 + y) * 64 + 38) * 2;
+			const u16 prio = u16((read_dword(side & ~3u) >> ((side & 2) * 8)) & 0x8000);
+			const u16 e = u16(prio | (RE_TILE0 + y * RE_W + x));
+			const u32 sh = (a & 2) * 8, w = read_dword(a & ~3u);
+			if ((w >> sh & 0xffff) != e) write_dword(a & ~3u, (w & ~(0xffffu << sh)) | u32(e) << sh);
+		}
+}

@@ -547,6 +547,9 @@ private:
 
 	// memory
 	int m_red_eye = 0, m_joke = 0;   // (set_red_eye, set_joke_weapons)
+	u8 m_re_prev[2] = { 0xff, 0xff };   // (red_eye_place: las entradas del frame anterior)
+	bool m_re_marker[2] = {};           // (red_eye_place: el marcador del jugador movido junto a la "?")
+	void red_eye_place(bool after);
 	std::vector<u8> m_ram200, m_workram, m_bufferram, m_backup, m_cpuctl;
 	float m_ring_own = 0; bool m_ring_own_kept = false;   // (fight_cheats: the ring's width the game set, for Normal again; offline only, not in a state)
 	std::vector<u16> m_palram, m_colorxlat, m_fbvram_a, m_fbvram_b;

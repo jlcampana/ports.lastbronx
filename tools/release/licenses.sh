@@ -12,13 +12,13 @@ D=build/deps
 mkdir -p "$(dirname "$OUT")"
 sec() { printf '\n\n==============================================================================\n%s\n==============================================================================\n\n' "$1"; }
 {
-echo "Third-party software in Virtua Fighter 2 Recomp, and its licences."
-sec "MAME (BSD-3-Clause): the Intel i960 core and disassembler, the Motorola 68000 core, the Fujitsu MB86233 (TGP) core, the Yamaha SCSP and its DSP, the polygon rasterizer, and the Model 2 machine, video and sound board code it is based on"
+echo "Third-party software in Last Bronx Recomp (a fork of vf2-recomp, MIT: https://github.com/mr-finster/vf2-recomp), and its licences."
+sec "MAME (BSD-3-Clause): the Intel i960 core and disassembler, the Motorola 68000 core, the Analog Devices SHARC (ADSP-2106x) core, the Yamaha SCSP and its DSP, the polygon rasterizer, and the Model 2 machine, video and sound board code it is based on"
 cat <<'BSD'
 From MAME (https://github.com/mamedev/mame):
   cpu/i960 (i960 core and disassembler): Farfetch'd, R. Belmont
   cpu/m68000 (68000 core and its generated handlers): Olivier Galibert
-  cpu/mb86233 (TGP core): Olivier Galibert
+  cpu/sharc (SHARC core and disassembler): Ville Linde
   sound/scsp.cpp, sound/scspdsp.cpp (SCSP and its DSP): ElSemi, R. Belmont; thanks to kingshriek
   sega/model2.cpp, model2_v.cpp, model2rd.ipp, model2.h (Model 2 driver and video): R. Belmont,
     Olivier Galibert, ElSemi, Angelo Salese, Matthew Daniels
@@ -58,6 +58,22 @@ IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISI
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 BSD
 sec "SLJIT, Zoltan Herczeg (BSD-2-Clause): the native code the game is recompiled to"; cat third_party/sljit/LICENSE
+sec "pl_mpeg, Dominic Szablewski (MIT): the Saturn intro's MPEG-1 video and MP2 sound"
+cat <<'MIT'
+pl_mpeg (https://github.com/phoboslab/pl_mpeg). SPDX-License-Identifier: MIT. Copyright (c) Dominic
+Szablewski. Permission is hereby granted, free of charge, to any person obtaining a copy of this
+software and associated documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions: The above copyright notice and
+this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+MIT
+sec "Last Bronx Recomp and vf2-recomp (MIT)"; cat LICENSE; echo; cat third_party/vf2-recomp/LICENSE
 sec "RmlUi (MIT)"; cat third_party/rmlui/LICENSE.txt
 sec "robin_hood and itlib (MIT), built into RmlUi"; cat third_party/rmlui/Include/RmlUi/Core/Containers/LICENSE.txt
 sec "stb_image, Sean Barrett (MIT option)"; sed -n '/ALTERNATIVE A - MIT License/,/^SOFTWARE\.$/p' third_party/stb/stb_image.h

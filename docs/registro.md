@@ -191,6 +191,25 @@ y el análisis de Game Watch (2006-07-27). Del arcade:
 - Sin comparar todavía: el sonido (`tools/sound_compare.py` necesita la salida de MAME por Lua) y
   más escenarios y luchadores.
 
+### Repo público, builds y releases (2026-11-28)
+
+- Repo: <https://github.com/jlcampana/recomp.lastbronx> (fork de vf2-recomp, enlazado en el README).
+  Fuera `.github/FUNDING.yml` (era el de mr-finster). El README dice qué ROMs hacen falta y cómo
+  sacar la intro de Saturn del vídeo de YouTube (`tools/intro.sh` acepta el mp4 o la URL, con yt-dlp).
+- Sin `intro.mpg` el juego arranca sin más (comprobado: directo al modo demo).
+- Builds:
+  - `tools/linux/deps.sh` + `tools/linux/build.sh`: nativo con las bibliotecas del sistema.
+  - `tools/deck/deps.sh` (podman o docker y la imagen del Steam Runtime 3 sniper) +
+    `tools/deck/build.sh`: el paquete de la Deck (-O3, x86-64-v3, tune znver2, sin FMA).
+  - `tools/linux/build.sh --release`: el de Linux genérico (-O2), en el mismo contenedor.
+  - Los dos en `tools/release/container.sh` + `inside.sh` (antes `tools/deck/inside.sh` de vf2).
+- Paquete `LastBronx/`: `lastbronx`, `lib/libSDL3.so.0`, `assets/`, `roms/`, `LastBronx.sh`,
+  `instalar.sh`, `steam-art.py` (de steamdeck.ports), `convertir-intro.sh`, `LEEME.txt`, `LICENSES.txt`.
+- `instalar.sh`: copia a `~/Games/LastBronx` (o la SD en la Deck) sin pisar lo del jugador, `--rom`,
+  `--intro`, lo añade a Steam (steamos-add-to-steam con Steam abierto en la Deck; si no,
+  shortcuts.vdf con Steam cerrado) y pone las imágenes de SteamGridDB (juego 5245248), que descarga
+  del CDN al instalar (no van en el repo ni en el paquete).
+
 ### Siguiente
 
 1. Comparar con MAME (hecho: imagen idéntica en demo y partida; falta el sonido).

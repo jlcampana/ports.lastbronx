@@ -1,0 +1,62 @@
+LAST BRONX RECOMP para Linux / Steam Deck
+=========================================
+
+Proyecto de aficionados, no oficial: ni hecho, ni aprobado, ni soportado por SEGA. Úsalo bajo tu
+responsabilidad. Código: https://github.com/jlcampana/recomp.lastbronx (MIT), un fork de
+vf2-recomp (https://github.com/mr-finster/vf2-recomp).
+
+Last Bronx / Tokyo Bangaichi (SEGA, 1996, Model 2B CRX) como juego nativo de Linux: el programa
+de la recreativa se recompila a código nativo desde tu ROM al arrancar, y el resto de la placa
+(SHARC, 3D, tiles, sonido) va en código propio o de MAME. No trae nada del juego.
+
+QUÉ HACE FALTA
+- Tu set de MAME de Last Bronx: lastbrnx.zip (versión Export; también valen las ROM de programa de
+  USA o Japón si están en el zip). El billboard (segabill.zip) no hace falta.
+- Un Linux x86-64 (la Steam Deck o cualquier distribución de los últimos años) con Vulkan.
+
+INSTALAR (Steam Deck o PC)
+1. Descomprime el paquete (en la Deck, en modo escritorio: clic derecho > Extraer aquí; si lo
+   descomprimes en Windows o lo copias por un pendrive puede perder los permisos).
+2. Abre una terminal en la carpeta LastBronx y ejecuta:
+       ./instalar.sh --rom /ruta/a/lastbrnx.zip
+   Lo instala en ~/Games/LastBronx (en la Deck pregunta si lo quieres en la tarjeta SD), lo añade
+   a Steam (nativo, sin Proton) con su portada, logo y fondo de SteamGridDB y, en un PC, al menú.
+   Si Steam está abierto en un PC, te pide cerrarlo. ./instalar.sh --help para las opciones.
+3. En la Deck, vuelve al modo juego y lánzalo desde la biblioteca.
+
+Sin instalar: pon lastbrnx.zip en roms/ y ejecuta ./LastBronx.sh.
+
+LA INTRO DE ANIME DE SATURN (opcional)
+La versión de Saturn traía una intro de anime. El juego la pone al arrancar si encuentra
+assets/video/intro.mpg (cualquier tecla o botón la salta; Menú > Extras la desactiva o la vuelve a
+poner). Para tenerla:
+1. Descarga el vídeo de https://youtu.be/nI23Gm2jvAE en mp4 (por ejemplo con yt-dlp).
+2. Conviértelo al formato del juego (MPEG-1) con ffmpeg:
+       ./convertir-intro.sh intro.mp4
+   o, con yt-dlp y ffmpeg instalados, las dos cosas de una vez:
+       ./instalar.sh --intro https://youtu.be/nI23Gm2jvAE
+En la Deck no suele haber ffmpeg: conviértelo en un PC y copia intro.mpg a assets/video/.
+
+CONTROLES (mando)
+  Cruceta / stick   moverse         X  guardia     A  puñetazo     B  patada
+  Y   guardia + puñetazo            RB puñetazo + patada           LB guardia + patada
+  RT  guardia + puñetazo + patada   Start  start
+  View (Select)   el menú: pantalla, sonido, juego, ajustes del arcade, controles, extras y salir
+  View + LB / RB  escala del 3D / forma de la imagen
+Teclado: flechas, Z guardia, X puñetazo, C patada, A/S/D/V las combinaciones, 1 start, Esc el
+menú. Todo se cambia en el menú (Controles).
+
+EXTRAS (en el menú)
+  Intro de Saturn, Red Eye (el jefe final) jugable, las armas de broma del arcade.
+  La pantalla ancha (16:9, 16:10, 21:9) ensancha el 3D; Pantalla > Forma de la imagen > 4:3 para
+  verlo como en la recreativa.
+
+Los ajustes, capturas y log.txt se guardan en esta carpeta. LICENSES.txt lista el software de
+terceros que usa (MAME, SDL, RmlUi, FreeType, zlib, pl_mpeg, stb_image, SLJIT y las fuentes).
+
+
+ENGLISH, IN SHORT
+Unofficial fan project, not affiliated with SEGA. Needs your own MAME set lastbrnx.zip. Unpack, then
+run ./instalar.sh --rom /path/to/lastbrnx.zip: it installs to ~/Games/LastBronx and adds the game
+to Steam (native, no Proton) with SteamGridDB artwork. Optional Saturn anime intro: download
+https://youtu.be/nI23Gm2jvAE as mp4 and run ./convertir-intro.sh intro.mp4 (needs ffmpeg).

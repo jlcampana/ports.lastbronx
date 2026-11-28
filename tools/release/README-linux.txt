@@ -18,11 +18,11 @@ INSTALL (Steam Deck or PC)
 1. Unpack the download (on the Deck, in Desktop Mode: right-click > Extract here; unpacking it on
    Windows or copying it through a USB stick can lose the files' permissions).
 2. Open a terminal in the LastBronx folder and run:
-       ./instalar.sh --rom /path/to/lastbrnx.zip
+       ./install.sh --rom /path/to/lastbrnx.zip
    It installs to ~/Games/LastBronx (on the Deck it asks whether you want it on the SD card), adds
    it to Steam (native, no Proton) with its SteamGridDB cover, logo and background and, on a PC,
    to the applications menu. On a PC with Steam open, it asks you to close Steam first.
-   ./instalar.sh --help lists the options.
+   ./install.sh --help lists the options.
 3. On the Deck, go back to Game Mode and launch it from your Library.
 
 Without installing: put lastbrnx.zip in roms/ and run ./LastBronx.sh.
@@ -33,9 +33,9 @@ assets/video/intro.mpg (any key or button skips it; Menu > Extras turns it off o
 To get it:
 1. Download the video https://youtu.be/nI23Gm2jvAE as mp4 (for example with yt-dlp).
 2. Convert it to the game's format (MPEG-1) with ffmpeg:
-       ./convertir-intro.sh intro.mp4
+       ./convert-intro.sh intro.mp4
    or, with yt-dlp and ffmpeg installed, both at once:
-       ./instalar.sh --intro https://youtu.be/nI23Gm2jvAE
+       ./install.sh --intro https://youtu.be/nI23Gm2jvAE
 The Deck usually has no ffmpeg: convert it on a PC and copy intro.mpg to assets/video/.
 
 CONTROLS (gamepad)

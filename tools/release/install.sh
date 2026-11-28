@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Installs Last Bronx Recomp and adds it to Steam with its artwork (Steam Deck or Linux PC).
-# It comes in the package (LastBronx/instalar.sh). From a terminal or by double-clicking:
+# It comes in the package (LastBronx/install.sh). From a terminal or by double-clicking:
 #
-#   ./instalar.sh [options]
+#   ./install.sh [options]
 #     --rom <lastbrnx.zip>    copy your MAME set to roms/
-#     --intro <video or url>  convert the Saturn intro (convertir-intro.sh; needs ffmpeg)
+#     --intro <video or url>  convert the Saturn intro (convert-intro.sh; needs ffmpeg)
 #     --dest <folder>         where to install (default ~/Games/LastBronx; on the Deck it asks if
 #                             there's an SD card)
 #     --no-steam              don't add it to Steam
@@ -34,7 +34,7 @@ ART=(
 
 say()  { printf '\e[1;34m==>\e[0m %s\n' "$*"; }
 warn() { printf '\e[1;33m[warning]\e[0m %s\n' "$*"; }
-pause() { [[ -t 0 && "${INSTALAR_SIN_PAUSA:-0}" != 1 ]] && read -rp "Press Enter to close…" _ || true; }
+pause() { [[ -t 0 && "${INSTALL_NO_PAUSE:-0}" != 1 ]] && read -rp "Press Enter to close…" _ || true; }
 fail() { printf '\e[1;31m[error]\e[0m %s\n' "$*" >&2; pause; exit 1; }
 
 ROM="" INTRO="" DEST="" STEAM=1 GET_ART=1
@@ -89,7 +89,7 @@ else
 	say "Staying in $DEST"
 fi
 mkdir -p "$DEST/roms" "$DEST/assets/video"
-chmod +x "$DEST/lastbronx" "$DEST/$EXEC" "$DEST/convertir-intro.sh"
+chmod +x "$DEST/lastbronx" "$DEST/$EXEC" "$DEST/convert-intro.sh"
 
 if [[ -n "$ROM" ]]; then
 	unzip -l "$ROM" 2>/dev/null | grep -qiE '1906[12]a|1905[9]a|19046a' \
@@ -98,9 +98,9 @@ if [[ -n "$ROM" ]]; then
 fi
 [[ -f "$DEST/roms/lastbrnx.zip" ]] || warn "No ROM yet: put your lastbrnx.zip (MAME set) in $DEST/roms/ (or pick it when the game starts)"
 if [[ -n "$INTRO" ]]; then
-	"$DEST/convertir-intro.sh" "$INTRO" "$DEST/assets/video/intro.mpg" || warn "Couldn't convert the intro"
+	"$DEST/convert-intro.sh" "$INTRO" "$DEST/assets/video/intro.mpg" || warn "Couldn't convert the intro"
 fi
-[[ -f "$DEST/assets/video/intro.mpg" ]] || echo "    (Optional) the Saturn intro: ./instalar.sh --intro <video.mp4 or url>; see README.txt"
+[[ -f "$DEST/assets/video/intro.mpg" ]] || echo "    (Optional) the Saturn intro: ./install.sh --intro <video.mp4 or url>; see README.txt"
 
 # --- 2. Steam y menú ---------------------------------------------------------
 quote() {   # para Exec= de un .desktop
@@ -153,7 +153,7 @@ if ((STEAM)); then
 			[[ "$a" =~ ^[nN] ]] && break
 		done
 		if pgrep -x steam >/dev/null; then
-			warn "Not added to Steam; run ./instalar.sh again with Steam closed"
+			warn "Not added to Steam; run ./install.sh again with Steam closed"
 			STEAM=0
 		elif "${ARTPY[@]}" add "$DEST/$EXEC" "$NAME" --icon "$ICON" >/dev/null; then
 			say "Added \"$NAME\" to Steam"
@@ -165,7 +165,7 @@ if ((STEAM)); then
 	# --- 3. Imágenes ---------------------------------------------------------
 	if ((STEAM && GET_ART)) && [[ -d "$ARTDIR" ]]; then
 		"${ARTPY[@]}" art "$DEST" "$ARTDIR" && say "Artwork set on the game's Steam page" \
-			|| warn "Couldn't set the artwork; try ./instalar.sh again"
+			|| warn "Couldn't set the artwork; try ./install.sh again"
 	fi
 fi
 

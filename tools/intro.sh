@@ -1,8 +1,8 @@
 #!/bin/sh
 # Converts the player's Saturn intro video (the mp4, or any format ffmpeg reads) to the MPEG-1 +
 # MP2 the game plays (src/host/intro.cpp, with pl_mpeg).
-#   convertir-intro.sh <video> [output]
-#   convertir-intro.sh <url> [output]     with yt-dlp installed, downloads it as mp4 first
+#   convert-intro.sh <video> [output]
+#   convert-intro.sh <url> [output]     with yt-dlp installed, downloads it as mp4 first
 # Default output: the game's assets/video/intro.mpg (next to this script in the package, or in the
 # repo when run as tools/intro.sh). 1440x1080 (4:3), about 190 MB for the one-minute intro.
 # Needs ffmpeg. None of this goes into git.

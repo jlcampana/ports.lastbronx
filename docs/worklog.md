@@ -209,14 +209,15 @@ Watch's review (2006-07-27). From the arcade:
   - `tools/linux/build.sh --release`: the generic Linux package (-O2), in the same container.
   - Both in `tools/release/container.sh` + `inside.sh` (formerly vf2's `tools/deck/inside.sh`).
 - Package `LastBronx/`: `lastbronx`, `lib/libSDL3.so.0`, `assets/`, `roms/`, `LastBronx.sh`,
-  `instalar.sh`, `steam-art.py` (from steamdeck.ports), `convertir-intro.sh`, `README.txt`,
+  `install.sh`, `steam-art.py` (from steamdeck.ports), `convert-intro.sh`, `README.txt`,
   `LICENSES.txt`.
-- `instalar.sh`: copies to `~/Games/LastBronx` (or the SD card on the Deck) without overwriting
+- `install.sh`: copies to `~/Games/LastBronx` (or the SD card on the Deck) without overwriting
   the player's files, `--rom`, `--intro`, adds it to Steam (steamos-add-to-steam with Steam open
   on the Deck; otherwise shortcuts.vdf with Steam closed) and sets the SteamGridDB artwork (game
   5245248), downloaded from its CDN at install time (not in the repo or the package).
 - Release v0.1.0 (pre-release, both packages). Docs translated to English (this log was
-  `docs/registro.md`).
+  `docs/registro.md`); v0.1.1. The package's scripts renamed to English: `install.sh` (was
+  `instalar.sh`) and `convert-intro.sh` (was `convertir-intro.sh`).
 
 ### Next
 

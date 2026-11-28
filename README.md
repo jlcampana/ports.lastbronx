@@ -43,14 +43,14 @@ on almost any distribution with Vulkan. To install:
 ```sh
 tar xzf LastBronx-*-steamdeck.tar.gz     # or the linux-x86_64 one
 cd LastBronx
-./instalar.sh --rom /path/to/lastbrnx.zip
+./install.sh --rom /path/to/lastbrnx.zip
 ```
 
-`instalar.sh` copies the game to `~/Games/LastBronx` (on the Deck it asks whether you want it on
+`install.sh` copies the game to `~/Games/LastBronx` (on the Deck it asks whether you want it on
 the SD card), adds it to **Steam** as a native game (no Proton) with the
 [SteamGridDB](https://www.steamgriddb.com/game/5245248) artwork (cover, header, hero, logo and icon,
 downloaded at install time) and, on a PC, to the applications menu. When updating, your settings,
-ROM and intro are kept. `./instalar.sh --help` lists the other options. More details (controls,
+ROM and intro are kept. `./install.sh --help` lists the other options. More details (controls,
 extras) in the package's `README.txt`.
 
 ## The Saturn anime intro (optional)
@@ -62,11 +62,11 @@ it off). It isn't in the repo or the packages:
 1. Download the YouTube video <https://youtu.be/nI23Gm2jvAE> **as mp4** (for example with
    [yt-dlp](https://github.com/yt-dlp/yt-dlp): `yt-dlp -f "bv*[ext=mp4]+ba[ext=m4a]" --merge-output-format mp4 -o intro.mp4 https://youtu.be/nI23Gm2jvAE`).
 2. Convert it to the format the game plays (MPEG-1 with MP2 sound, 1440x1080) with `ffmpeg`: in
-   the package, `./convertir-intro.sh intro.mp4`; in the repo, `tools/intro.sh intro.mp4`. It writes
+   the package, `./convert-intro.sh intro.mp4`; in the repo, `tools/intro.sh intro.mp4`. It writes
    `assets/video/intro.mpg` (about 190 MB).
 
 With `yt-dlp` and `ffmpeg` installed, both steps at once:
-`./instalar.sh --intro https://youtu.be/nI23Gm2jvAE` (or `tools/intro.sh <url>`). The Steam Deck
+`./install.sh --intro https://youtu.be/nI23Gm2jvAE` (or `tools/intro.sh <url>`). The Steam Deck
 usually has no `ffmpeg`: convert it on a PC and copy `intro.mpg` to the game's `assets/video/`.
 
 ## Building

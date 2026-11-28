@@ -32,7 +32,7 @@ isn't there, it lets you pick it with a file picker and copies it there.
 
 ## Playing (releases)
 
-[Releases](https://github.com/jlcampana/recomp.lastbronx/releases) has two packages:
+[Releases](https://github.com/jlcampana/ports.lastbronx/releases) has two packages:
 
 - `LastBronx-<version>-steamdeck.tar.gz`: tuned for the Steam Deck's CPU (Zen 2).
 - `LastBronx-<version>-linux-x86_64.tar.gz`: for any x86-64 Linux PC.

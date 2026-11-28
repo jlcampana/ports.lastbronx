@@ -197,7 +197,7 @@ Watch's review (2006-07-27). From the arcade:
 
 ### Public repo, builds and releases (2026-11-28)
 
-- Repo: <https://github.com/jlcampana/recomp.lastbronx> (a fork of vf2-recomp, linked in the
+- Repo: <https://github.com/jlcampana/ports.lastbronx> (a fork of vf2-recomp, linked in the
   README). `.github/FUNDING.yml` removed (it was mr-finster's). The README says which ROMs are
   needed and how to get the Saturn intro from the YouTube video (`tools/intro.sh` takes the mp4 or
   the URL, with yt-dlp).
@@ -218,6 +218,10 @@ Watch's review (2006-07-27). From the arcade:
 - Release v0.1.0 (pre-release, both packages). Docs translated to English (this log was
   `docs/registro.md`); v0.1.1. The package's scripts renamed to English: `install.sh` (was
   `instalar.sh`) and `convert-intro.sh` (was `convertir-intro.sh`).
+
+### Repo renamed (2026-11-28)
+
+- GitHub repo renamed from `recomp.lastbronx` to `ports.lastbronx` (GitHub redirects the old URLs).
 
 ### Next
 

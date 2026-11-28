@@ -2,7 +2,7 @@ LAST BRONX RECOMP for Linux / Steam Deck
 ========================================
 
 An unofficial fan project: not made, approved or supported by SEGA. Use it at your own risk.
-Source: https://github.com/jlcampana/recomp.lastbronx (MIT), a fork of vf2-recomp
+Source: https://github.com/jlcampana/ports.lastbronx (MIT), a fork of vf2-recomp
 (https://github.com/mr-finster/vf2-recomp).
 
 Last Bronx / Tokyo Bangaichi (SEGA, 1996, Model 2B CRX) as a native Linux game: the arcade's

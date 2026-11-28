@@ -959,7 +959,9 @@ struct settings
 	// default; off to compare a run without it. Nothing elsewhere.
 	int perf_hints = 1;
 #else
-	bool fullscreen = false, timings = false, arcade = false, smooth_bg = false, show_fps = false, smooth = true;
+	// Last Bronx: también en el escritorio empieza a pantalla completa (Pantalla > Pantalla completa, F11 o
+	// --window lo quitan; settings.ini guarda la elección)
+	bool fullscreen = true, timings = false, arcade = false, smooth_bg = false, show_fps = false, smooth = true;
 	int frames_in_flight = 1;   // (SDL's renderer's own: the shortest delay to the screen)
 	int perf_hints = 0;   // (Android's performance hints: nothing here)
 #endif
@@ -5115,6 +5117,9 @@ int main(int argc, char **argv)
 	auto play_intro = [&] {
 		const std::string f = intro::find(find_assets(data), data);
 		if (f.empty()) return;
+		// la ventana se crea oculta y se enseña con el primer frame del juego (más abajo): al arrancar, la
+		// intro va antes, así que hay que enseñarla ya (si no, se oye la intro sin ver nada)
+		if (!shown && !hidden) { SDL_ShowWindow(win); SDL_RaiseWindow(win); }
 		finish_async(false);
 		if (audio) SDL_ClearAudioStream(audio);
 		// (START TO SKIP con la fuente del HUD del juego, de la ROM: intro::game_text)

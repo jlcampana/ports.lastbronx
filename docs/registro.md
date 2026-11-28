@@ -169,9 +169,31 @@ y el análisis de Game Watch (2006-07-27). Del arcade:
 - Por mirar: si en algún escenario o cámara (repeticiones, finales) el juego deja de mandar objetos que
   caen fuera del 4:3.
 
+### Comparación con MAME frame a frame (2026-11-28)
+
+- `tools/mame_snap.sh <carpeta> <frames>` saca de `mame lastbrnx -nodrc` (0.289, Lua) la captura, las
+  RAM de la placa y los registros del i960 al acabar esos frames, con los nombres de `vf2run --dump`;
+  `tools/compare.py` las compara. `SCRIPT_EVENTS=<carpeta>/script_events.txt` mete en MAME las entradas
+  de un guion de `vf2run --script`, en el mismo frame. MAME va al 60 % de la velocidad real sin DRC.
+- Los frames de vf2run y los de MAME se corresponden sin desfase. Hay que usar `vf2run --sound`: sin la
+  placa de sonido (68000 parado) el i960 toma otros caminos de espera y los registros no cuadran.
+- Modo demo, 12 000 frames (i960 recompilado): **imagen idéntica** en 1000, 3000, 5000, 7000, 9000 y
+  12 000; tile RAM, paleta, colorxlat, backup y buffer RAM idénticas.
+- Partida al azar de un jugador (`tools/lb_script.py 1p 7 6000`: monedas, selección, Cross Street,
+  continuar, Tears Bridge): imagen y las mismas RAM idénticas en los seis frames comprobados.
+- En la RAM de trabajo difieren siempre 40-80 palabras, sin crecer con el tiempo:
+  - `0x5c1660-0x5c18a0`, `0x532938`, `0x541ef0-0x541f40`: lecturas de un temporizador de la placa. El
+    bucle principal (`0x1408`) pone `0xfffff` en `0xf00000` y en `0x5c1660/64`; el juego guarda
+    cuánto contó (medidas de tiempo, `g7` ~ `0xf7xxx`). Difieren en unas pocas cuentas porque los
+    ciclos no son exactos al de MAME; el juego no decide nada con ellas.
+  - `0x5302dc-0x5303a0`: restos de la pila por debajo del puntero actual (y por eso a veces los
+    registros locales y el `ip` dentro de la espera del vblank).
+- Sin comparar todavía: el sonido (`tools/sound_compare.py` necesita la salida de MAME por Lua) y
+  más escenarios y luchadores.
+
 ### Siguiente
 
-1. Comparar con `mame lastbrnx -nodrc` (capturas y RAM).
+1. Comparar con MAME (hecho: imagen idéntica en demo y partida; falta el sonido).
 2. Probar en la Steam Deck (CPU más lenta); si no llega, recompilar el SHARC. Después,
    integrarlo en `~/Projects/steamdeck.ports` (paquete con nombre propio).
 3. Más cobertura jugando (todos los luchadores y escenarios).

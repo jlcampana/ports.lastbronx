@@ -39,7 +39,7 @@ y se compara al arrancar con el de la CPU, píxel a píxel.
 | i960: recompilado a nativo con el mapa de Last Bronx | Funciona; idéntico al intérprete en los frames comprobados |
 | SHARC (coprocesador): intérprete de MAME, con las esperas de las FIFOs saltadas | Funciona; idéntico sin el salto. Un frame cuesta ~4 ms (i5-6500) |
 | Modo demo, partidas, 3D, 2D | Funcionan |
-| Comparación con MAME frame a frame | Pendiente |
+| Comparación con MAME frame a frame | Imagen y RAM idénticas en demo (12 000 frames) y en una partida (`tools/mame_snap.sh`) |
 | Menú, mandos | Los de vf2-recomp; ajustes del arcade, botones y combinaciones reasignables |
 | Pantalla ancha | 16:9, 21:9 o la forma de la ventana: el 3D se ensancha, el HUD queda en 4:3 |
 | Extras | Intro de Saturn (el vídeo del jugador), Red Eye jugable, armas de broma |

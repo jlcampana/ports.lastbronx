@@ -31,7 +31,9 @@ hace `vf3-recomp` con el PowerPC de Model 3) y el resto de la placa
 - **Versión base: Export** (`lastbrnx`, rev. A, `epr-19061a/19062a`): es el
   set padre de MAME y la que usa Keisho. US y JP tienen el código desplazado
   (difieren en ~570 000 bytes), así que se tratarían como builds aparte.
-- Destino posterior: Steam Deck, integrándolo en `~/Projects/steamdeck.ports`.
+- Steam Deck: proyecto **independiente** (decisión del usuario, 2026-11-28), no va en
+  `~/Projects/steamdeck.ports`. Repo: https://github.com/jlcampana/recomp.lastbronx; builds con
+  `tools/linux/build.sh` y `tools/deck/build.sh`, releases con sus paquetes (ver README).
 
 ## Estructura
 
